@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameFinder – Play a verified demo, then get the game</title>
+<meta name="description" content="Try short, verified game demos in your browser, then get the full game on the App Store, Google Play or Steam.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238b6bff'/%3E%3Cpath d='M12 8v16l13-8z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0d1a;--bg2:#12152a;--card:#171b34;--card2:#20254a;--line:#2a3060;
+  --text:#f1f3ff;--mute:#9aa2cf;--accent:#8b6bff;--accent2:#2fe0b0;--warn:#ffb82e;--bad:#ff5c7a;--r:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,"Segoe UI",Roboto,sans-serif;color:var(--text);line-height:1.5;
+  background:radial-gradient(1000px 500px at 80% -100px,#2b1f6b55,transparent),radial-gradient(800px 500px at -10% 0,#0f4a5a44,transparent),var(--bg);min-height:100vh}
+a{color:inherit}
+svg{display:block}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;
+  background:#0b0d1acc;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{font-weight:900;font-size:23px;letter-spacing:.2px;text-decoration:none}.logo b{color:var(--accent2)}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--mute);font-size:14px;font-weight:600}
+.nav a:hover{color:var(--text)}.nav a.on{background:var(--card2);color:var(--text)}
+main{max-width:1120px;margin:0 auto;padding:30px 20px 90px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:0 0 12px;letter-spacing:-.5px}
+h2{margin:30px 0 14px;font-size:22px}
+.grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mute);max-width:640px;font-size:17px;margin:0}
+.hero{padding:26px 0 8px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border:0;padding:12px 20px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;font-family:inherit}
+.btn:hover{filter:brightness(1.12)}.btn:disabled{opacity:.5;cursor:default}
+.btn.alt{background:var(--card2)}.btn.green{background:var(--accent2);color:#042a20}.btn.bad{background:#4a1d2b;color:#ffb3c2}.btn.sm{padding:7px 12px;font-size:13px;border-radius:9px}
+.btn svg{width:18px;height:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;border-radius:999px;background:var(--card2);border:1px solid transparent;cursor:pointer;font-size:14px;user-select:none;color:var(--text);font-family:inherit}
+.chip:hover{border-color:var(--line)}.chip.sel{border-color:var(--accent);background:#31288a}
+.chip.dis{opacity:.4;pointer-events:none}
+.q{margin-bottom:18px}.q>b{display:block;margin-bottom:8px}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:26px 0 8px}
+.bar input[type=search]{flex:1;min-width:200px}
+input,select,textarea{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px 12px;width:100%;font:inherit;margin-top:5px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+input[type=checkbox],input[type=radio]{width:auto;margin:0 8px 0 0}
+input[type=color]{padding:3px;height:42px}
+textarea{resize:vertical;min-height:80px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}
+label small{font-weight:400;color:var(--mute);display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.row2{grid-template-columns:1fr}}
+.inline{display:flex;align-items:center;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.game{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;display:flex;flex-direction:column;text-align:left;padding:0;color:inherit;font:inherit}
+.game:hover,.game:focus-visible{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 12px 30px #0006;outline:none}
+.art{position:relative;height:140px;display:flex;align-items:center;justify-content:center;font-size:54px;overflow:hidden}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cover-preview{height:170px;border-radius:14px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;margin-top:4px}
+.cover-preview img{width:100%;height:100%;object-fit:contain}
+.tag.kw{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.badge{position:absolute;top:10px;left:10px;display:flex;gap:6px}
+.pill{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:#000a;backdrop-filter:blur(6px);display:inline-flex;align-items:center;gap:5px}
+.pill svg{width:12px;height:12px}
+.pill.ok{color:var(--accent2)}.pill.spon{color:var(--warn)}.pill.play{color:#fff;background:#6a4bf0cc}.pill.sample{color:var(--mute)}
+.gbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.gbody h3{margin:0;font-size:18px}
+.meta{font-size:12.5px;color:var(--mute)}
+.desc{font-size:14px;color:#c9cef0;margin:0}
+.stores{display:flex;gap:8px;margin-top:auto;padding-top:8px;align-items:center}
+.stores svg{width:20px;height:20px}
+.match{margin-left:auto;font-size:12px;color:var(--accent2);font-weight:800}
+.empty{color:var(--mute);padding:40px;text-align:center;border:1px dashed var(--line);border-radius:var(--r)}
+/* modal */
+.modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+.modal.open{display:flex}
+.mbox{background:var(--bg2);border:1px solid var(--line);border-radius:22px;max-width:980px;width:100%;max-height:94vh;overflow:auto;padding:20px;display:grid;grid-template-columns:1.3fr 1fr;gap:24px}
+@media(max-width:800px){.mbox{grid-template-columns:1fr}}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#000;height:clamp(400px,62vh,540px);display:flex;align-items:center;justify-content:center}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.stage .poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:70px}
+.stage .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.7}
+.stage .poster>*{position:relative}
+.bigplay{width:74px;height:74px;border-radius:50%;border:0;background:var(--accent);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px #6a4bf0aa}
+.bigplay svg{width:34px;height:34px}
+.bigplay:hover{filter:brightness(1.15)}
+.poster .cap{font-size:15px;font-weight:700;text-shadow:0 2px 8px #000}
+.x{position:absolute;right:14px;top:10px;background:var(--card2);border:0;color:var(--text);font-size:22px;width:36px;height:36px;border-radius:50%;cursor:pointer}
+.mright{position:relative;padding-right:6px}
+.mright h2{margin:2px 0 8px;font-size:26px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:12px;padding:4px 10px;border-radius:8px;background:var(--card2)}
+.tag.ok{background:#0f3d33;color:var(--accent2)}.tag.spon{background:#4a3510;color:var(--warn)}
+.check{padding:0;margin:8px 0 0}
+.check li{list-style:none;font-size:14px;margin:7px 0;display:flex;gap:8px;align-items:flex-start}
+.check li svg{width:16px;height:16px;color:var(--accent2);flex:none;margin-top:3px}
+.notver{font-size:14px;color:var(--mute);background:var(--card);padding:10px 12px;border-radius:10px}
+.storebtns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.sbtn{display:flex;align-items:center;gap:12px;background:#000;color:#fff;border:1px solid #6b6f8f;border-radius:12px;padding:9px 16px;text-decoration:none;transition:.15s}
+.sbtn:hover{border-color:#fff;transform:translateY(-1px)}
+.sbtn svg{width:30px;height:30px;flex:none}
+.sbtn span{display:block;line-height:1.1;font-size:11px;color:#d6d9f5}
+.sbtn b{display:block;font-size:19px;font-weight:700;line-height:1.15}
+.note{font-size:12.5px;color:var(--mute);margin-top:10px}
+.err{background:#3d1522;color:#ffb3c2;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+.good{background:#0f3d33;color:#a6f5dd;border-radius:10px;padding:14px 16px;margin:10px 0;font-size:14px}
+.good code{background:#0006;padding:3px 7px;border-radius:6px;font-size:15px;word-break:break-all;user-select:all}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:600;font-size:12.5px}
+.tbl{overflow-x:auto}
+.sec-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sec-title .meta{font-weight:400}
+.hidden{display:none!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.step b{color:var(--accent2)}
+.step p{margin:6px 0 0;color:var(--mute);font-size:14px}
+footer{max-width:1120px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:13px}
+
+pre{background:#0008;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;font-size:12.5px;max-height:340px;white-space:pre-wrap;word-break:break-word}
+.nav a.ext{border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#/discover">Game<b>Finder</b></a>
+  <nav class="nav">
+    <a href="#/discover" data-r="discover">Discover</a>
+    <a href="#/submit" data-r="submit">Add your game</a>
+    <a class="ext" href="https://github.com/SRPowerBoy/GameFinder" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<main id="app"><p class="sub">Loading…</p></main>
+<div class="modal" id="modal"></div>
+<footer>GameFinder is a prototype. App Store, Google Play and Steam are trademarks of their owners and are used only to point to their stores. Games marked "Sample game" are placeholders.</footer>
+
+<script>
+/* Inline SVG icons (static strings – never built from user data). */
+const ICONS = {
+  apple: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>',
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d7fe" d="M3.2 1.6 13.4 12 3.2 22.4c-.4-.3-.7-.8-.7-1.5V3.1c0-.7.3-1.2.7-1.5z"/><path fill="#00f076" d="M3.2 1.6c.4-.3 1-.3 1.7.1l11.5 6.6L13.4 12 3.2 1.6z"/><path fill="#ff3a44" d="M3.2 22.4 13.4 12l3 3.7L4.9 22.3c-.7.4-1.3.4-1.7.1z"/><path fill="#ffd500" d="m16.4 8.3 3.9 2.2c1 .6 1 1.9 0 2.5l-3.9 2.2-3-3.7 3-3.2z"/></svg>',
+  steam: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1b2838" stroke="#66c0f4" stroke-width="1.4"/><circle cx="15.3" cy="9.1" r="3.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="8.2" cy="15.8" r="2.3" fill="none" stroke="#fff" stroke-width="1.8"/><path d="m9.8 14.3 3.3-3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19"/></svg>',
+  playbtn: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 1.7L12 18l-2.2-6.3L3.5 10l6.3-1.7zM19 15l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/></svg>'
+};
+const STORE_META = {
+  ios: { icon: 'apple', small: 'Download on the', big: 'App Store', short: 'App Store' },
+  android: { icon: 'play', small: 'Get it on', big: 'Google Play', short: 'Google Play' },
+  steam: { icon: 'steam', small: 'Available on', big: 'Steam', short: 'Steam' },
+  web: { icon: 'globe', small: 'Play the full game', big: 'On the web', short: 'Web' }
+};
+
+
+const REPO = 'SRPowerBoy/GameFinder';
+const app = document.getElementById('app');
+const modal = document.getElementById('modal');
+let DATA = { genres: [], keywords: [], maxKeywords: 6 }, GAMES = [];
+const filter = { type: 'all', genre: null, kw: null, q: '' };
+const quiz = { genres: new Set(), keywords: new Set(), stores: new Set(), len: null, open: false, shown: false };
+const TYPES = [['all', 'All games'], ['browser', 'Playable in browser'], ['steam', 'Steam'], ['ios', 'iPhone / iPad'], ['android', 'Android']];
+const LEN_LABEL = { short: 'Quick (5 min)', medium: 'Medium (15 min)', long: 'Long sessions' };
+
+/* ---------------------------------------------------------------- helpers */
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) { if (kid == null || kid === false) continue; e.append(kid.nodeType ? kid : document.createTextNode(String(kid))); }
+  return e;
+}
+function icon(name) { const t = document.createElement('template'); t.innerHTML = ICONS[name]; return t.content.firstElementChild; }
+// Only https links or plain relative paths inside this repo are ever used for links, images and demos.
+function safeUrl(u) {
+  if (typeof u !== 'string') return '';
+  if (/^https:\/\/\S+$/i.test(u)) return u;
+  if (/^[\w\-./]+$/.test(u) && !u.startsWith('/') && !u.includes('..')) return u;
+  return '';
+}
+const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#1a1f3d');
+const asList = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+
+function norm(g) {
+  if (!g || typeof g.name !== 'string') return null;
+  const links = {};
+  for (const k of Object.keys(g.stores || {})) if (STORE_META[k] && /^https:\/\/\S+$/i.test(g.stores[k] || '')) links[k] = g.stores[k];
+  if (!Object.keys(links).length) return null;
+  const d = g.demo || {};
+  const demo = d.kind === 'upload' && safeUrl(d.src) ? { kind: 'upload', src: d.src } : d.kind === 'embed' && /^https:\/\/\S+$/i.test(d.src || '') ? { kind: 'embed', src: d.src } : { kind: 'none' };
+  return {
+    id: String(g.id || g.name), name: g.name.slice(0, 60), desc: String(g.desc || '').slice(0, 300), genres: asList(g.genres), keywords: asList(g.keywords),
+    sessionLen: LEN_LABEL[g.sessionLen] ? g.sessionLen : 'short', color: safeColor(g.color), cover: safeUrl(g.cover),
+    links, stores: Object.keys(links), demo, verified: g.verified === true, sponsored: g.sponsored === true, sample: g.sample === true
+  };
+}
+function artBox(g, cls) {
+  const box = el('div', { class: cls || 'art', style: 'background:' + g.color });
+  if (g.cover) { const img = el('img', { src: g.cover, alt: g.name + ' cover art', loading: 'lazy', referrerpolicy: 'no-referrer' }); img.addEventListener('error', () => img.remove()); box.append(img); }
+  return box;
+}
+function storeButton(g, store) {
+  const m = STORE_META[store];
+  return el('a', { class: 'sbtn', href: g.links[store], target: '_blank', rel: 'noopener sponsored' }, icon(m.icon), el('div', null, el('span', null, m.small), el('b', null, m.big)));
+}
+
+/* ---------------------------------------------------------- data + routing */
+async function load() {
+  try {
+    const r = await fetch('games.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    DATA = await r.json();
+  } catch (e) {
+    app.replaceChildren(el('div', { class: 'err' }, 'Could not load games.json (' + e.message + '). If you opened this file straight from your computer, view it through GitHub Pages or a local web server instead.'));
+    return;
+  }
+  GAMES = (DATA.games || []).map(norm).filter(Boolean);
+  route();
+}
+window.addEventListener('hashchange', route);
+function route() {
+  const r = location.hash.replace(/^#\/?/, '') || 'discover';
+  document.querySelectorAll('.nav a[data-r]').forEach((a) => a.classList.toggle('on', a.dataset.r === r));
+  closeModal();
+  (r === 'submit' ? viewSubmit : viewDiscover)();
+  window.scrollTo(0, 0);
+}
+
+/* --------------------------------------------------------------- discover */
+function matches(g) {
+  if (filter.type === 'browser' && g.demo.kind === 'none') return false;
+  if (['steam', 'ios', 'android'].includes(filter.type) && !g.stores.includes(filter.type)) return false;
+  if (filter.genre && !g.genres.includes(filter.genre)) return false;
+  if (filter.kw && !g.keywords.includes(filter.kw)) return false;
+  if (filter.q && !(g.name + ' ' + g.desc + ' ' + g.genres.join(' ') + ' ' + g.keywords.join(' ')).toLowerCase().includes(filter.q.toLowerCase())) return false;
+  return true;
+}
+function score(g) {
+  let s = 0;
+  if (quiz.genres.size) s += 40 * (g.genres.filter((x) => quiz.genres.has(x)).length / Math.min(Math.max(g.genres.length, 1), quiz.genres.size));
+  if (quiz.keywords.size) s += 20 * (g.keywords.filter((x) => quiz.keywords.has(x)).length / Math.min(Math.max(g.keywords.length, 1), quiz.keywords.size));
+  if (quiz.stores.size && g.stores.some((x) => quiz.stores.has(x))) s += 25;
+  if (quiz.len && g.sessionLen === quiz.len) s += 15;
+  if (g.demo.kind !== 'none') s += 4;
+  return Math.min(99, Math.round(s));
+}
+function gameCard(g, withMatch) {
+  const art = artBox(g);
+  art.append(el('div', { class: 'badge' },
+    g.demo.kind !== 'none' && el('span', { class: 'pill play' }, icon('playbtn'), 'Playable'),
+    g.verified && el('span', { class: 'pill ok' }, icon('check'), 'Verified')));
+  const card = el('button', { class: 'game', type: 'button', 'aria-label': 'Open ' + g.name }, art,
+    el('div', { class: 'gbody' }, el('h3', null, g.name), el('div', { class: 'meta' }, g.genres.join(' • ') + ' • ' + LEN_LABEL[g.sessionLen]),
+      el('p', { class: 'desc' }, g.desc),
+      (g.sponsored || g.sample) && el('div', { class: 'meta' }, [g.sponsored && 'Sponsored', g.sample && 'Sample game'].filter(Boolean).join(' • ')),
+      el('div', { class: 'stores' }, g.stores.map((s) => { const i = icon(STORE_META[s].icon); i.setAttribute('title', STORE_META[s].short); return i; }),
+        withMatch && el('span', { class: 'match' }, score(g) + '% match'))));
+  card.addEventListener('click', () => openGame(g));
+  return card;
+}
+function chipRow(items, isSel, onPick) {
+  const row = el('div', { class: 'chips' });
+  items.forEach(([val, label]) => { const c = el('button', { type: 'button', class: 'chip' + (isSel(val) ? ' sel' : '') }, label); c.addEventListener('click', () => onPick(val)); row.append(c); });
+  return row;
+}
+function viewDiscover() {
+  const results = el('div'), picked = el('div'), sponsored = el('div');
+  const quizPanel = el('div', { class: 'panel' + (quiz.open ? '' : ' hidden') });
+
+  /* Sponsored games sit at the very top, always labeled, and never affect the picks or rankings below. */
+  const spons = GAMES.filter((g) => g.sponsored);
+  if (spons.length) sponsored.append(el('h2', { class: 'sec-title', style: 'margin-top:26px' }, 'Sponsored ', el('span', { class: 'meta' }, 'Paid placements. Always labeled and kept separate from the picks below.')),
+    el('div', { class: 'grid' }, spons.map((g) => gameCard(g))));
+
+  function paintQuiz() {
+    const toggle = (set, v) => { set.has(v) ? set.delete(v) : set.add(v); paintQuiz(); };
+    quizPanel.replaceChildren(
+      el('div', { class: 'q' }, el('b', null, 'What do you like?'), chipRow(DATA.genres.map((g) => [g, g]), (v) => quiz.genres.has(v), (v) => toggle(quiz.genres, v))),
+      el('div', { class: 'q' }, el('b', null, 'Any vibes? (optional)'), chipRow((DATA.keywords || []).slice(0, 16).map((k) => [k, k]), (v) => quiz.keywords.has(v), (v) => toggle(quiz.keywords, v))),
+      el('div', { class: 'q' }, el('b', null, 'Where will you play?'), chipRow([['ios', 'iPhone / iPad'], ['android', 'Android'], ['steam', 'PC (Steam)']], (v) => quiz.stores.has(v), (v) => toggle(quiz.stores, v))),
+      el('div', { class: 'q' }, el('b', null, 'How long per session?'), chipRow(Object.entries(LEN_LABEL), (v) => quiz.len === v, (v) => { quiz.len = quiz.len === v ? null : v; paintQuiz(); })),
+      el('button', { class: 'btn green', type: 'button', onclick: () => { quiz.shown = true; paintPicked(); picked.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, icon('spark'), 'Show my picks'));
+  }
+  function paintPicked() {
+    picked.replaceChildren();
+    if (!quiz.shown) return;
+    const any = quiz.genres.size || quiz.keywords.size || quiz.stores.size || quiz.len;
+    const list = GAMES.filter((g) => !g.sponsored).map((g) => [g, score(g)]).filter((x) => !any || x[1] > 4).sort((a, b) => b[1] - a[1]).slice(0, 6).map((x) => x[0]);
+    picked.append(el('h2', null, 'Picked for you'), list.length ? el('div', { class: 'grid' }, list.map((g) => gameCard(g, true))) : el('div', { class: 'empty' }, 'No matches yet. Try picking fewer options.'),
+      el('p', { class: 'note' }, 'Sponsored games never affect this ranking.'));
+  }
+  function paintResults() {
+    const list = GAMES.filter((g) => !g.sponsored && matches(g));
+    results.replaceChildren(list.length ? el('div', { class: 'grid' }, list.map((g) => gameCard(g))) : el('div', { class: 'empty' }, 'No games match. Try clearing a filter.'));
+  }
+  const search = el('input', { type: 'search', placeholder: 'Search games…', value: filter.q, 'aria-label': 'Search games' });
+  search.addEventListener('input', () => { filter.q = search.value; paintResults(); });
+  const genreSel = el('select', { 'aria-label': 'Genre', style: 'width:auto;margin:0' }, el('option', { value: '' }, 'All genres'), DATA.genres.map((g) => el('option', { value: g, selected: filter.genre === g }, g)));
+  genreSel.addEventListener('change', () => { filter.genre = genreSel.value || null; paintResults(); });
+  const allKw = [...new Set(GAMES.flatMap((g) => g.keywords))].sort();
+  const kwSel = el('select', { 'aria-label': 'Keyword', style: 'width:auto;margin:0' }, el('option', { value: '' }, 'Any keyword'), allKw.map((k) => el('option', { value: k, selected: filter.kw === k }, k)));
+  kwSel.addEventListener('change', () => { filter.kw = kwSel.value || null; paintResults(); });
+  const typeRow = el('div', { class: 'chips' });
+  function paintTypes() {
+    typeRow.replaceChildren(...TYPES.map(([v, label]) => {
+      const c = el('button', { type: 'button', class: 'chip' + (filter.type === v ? ' sel' : '') }, label);
+      c.addEventListener('click', () => { filter.type = v; paintTypes(); paintResults(); });
+      return c;
+    }));
+  }
+  app.replaceChildren(
+    el('section', { class: 'hero' },
+      el('h1', null, 'Play a real demo ', el('span', { class: 'grad' }, 'before you download.')),
+      el('p', { class: 'sub' }, 'Try short, verified demos right in your browser. Then jump straight to the App Store, Google Play or Steam to get the full game.'),
+      el('div', { class: 'hero-actions' },
+        el('button', { class: 'btn', type: 'button', onclick: () => { quiz.open = !quiz.open; quizPanel.classList.toggle('hidden', !quiz.open); } }, icon('spark'), 'Find games for me'),
+        el('a', { class: 'btn alt', href: '#/submit' }, 'I made a game'))),
+    sponsored, quizPanel, picked,
+    el('div', { class: 'bar' }, search, genreSel, kwSel), typeRow, el('div', { style: 'height:18px' }), results,
+    el('div', { class: 'steps' },
+      el('div', { class: 'step' }, el('b', null, '1. Try it'), el('p', null, 'Play a short demo in your browser. No install.')),
+      el('div', { class: 'step' }, el('b', null, '2. Trust it'), el('p', null, 'A "Verified" badge means we checked it is real gameplay.')),
+      el('div', { class: 'step' }, el('b', null, '3. Get it'), el('p', null, 'One tap to the App Store, Google Play or Steam.'))));
+  paintQuiz(); paintPicked(); paintTypes(); paintResults();
+}
+
+/* -------------------------------------------------------------- game modal */
+const DEMO_CSP = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:";
+// Demos are loaded as text and shown in a sandboxed iframe (no same-origin access) with a CSP that blocks every network request.
+function withCsp(html) {
+  const meta = '<meta http-equiv="Content-Security-Policy" content="' + DEMO_CSP + '">';
+  const m = html.match(/^\s*<!doctype[^>]*>/i);
+  return m ? m[0] + meta + html.slice(m[0].length) : meta + html;
+}
+async function startDemo(g, stage, poster) {
+  try {
+    let frame;
+    if (g.demo.kind === 'embed') {
+      frame = el('iframe', { src: g.demo.src, sandbox: 'allow-scripts allow-same-origin', allow: 'fullscreen', title: g.name + ' demo', referrerpolicy: 'no-referrer' });
+    } else {
+      const r = await fetch(g.demo.src);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const html = await r.text();
+      if (html.length > 1.2 * 1024 * 1024) throw new Error('demo too large');
+      frame = el('iframe', { sandbox: 'allow-scripts', allow: 'fullscreen', title: g.name + ' demo' });
+      frame.srcdoc = withCsp(html);
+    }
+    stage.replaceChildren(frame);
+  } catch (e) {
+    poster.append(el('div', { class: 'cap' }, 'Sorry, the demo could not be loaded.'));
+  }
+}
+let escHandler = null;
+function openGame(g) {
+  const stage = el('div', { class: 'stage' });
+  const poster = el('div', { class: 'poster', style: 'background:' + g.color });
+  if (g.cover) { const im = el('img', { src: g.cover, alt: g.name + ' cover art', referrerpolicy: 'no-referrer' }); im.addEventListener('error', () => im.remove()); poster.append(im); }
+  if (g.demo.kind === 'none') poster.append(el('div', { class: 'cap' }, 'No browser demo for this one. Check it out on the store.'));
+  else {
+    const play = el('button', { class: 'bigplay', type: 'button', 'aria-label': 'Play demo' }, icon('playbtn'));
+    play.addEventListener('click', () => startDemo(g, stage, poster));
+    poster.append(play, el('div', { class: 'cap' }, 'Play the demo'));
+  }
+  stage.append(poster);
+  const checklist = g.verified
+    ? el('div', null, el('b', null, 'Verified'), el('ul', { class: 'check' },
+      ['Played start to finish by a reviewer', 'Gameplay matches the released version', 'No fake footage, hidden ads or redirects', 'Demo runs in a locked sandbox'].map((t) => el('li', null, icon('check'), t))))
+    : el('div', { class: 'notver' }, g.demo.kind === 'none' ? 'This game has not been verified yet.' : 'This game has not been verified yet. Treat the demo as a preview.');
+  modal.replaceChildren(el('div', { class: 'mbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': g.name },
+    el('div', null, stage, g.demo.kind !== 'none' && el('p', { class: 'note' }, g.demo.kind === 'embed' ? 'Hosted by the developer and shown in a sandboxed frame.' : 'Runs in a sandbox: no internet access, no storage.')),
+    el('div', { class: 'mright' },
+      el('button', { class: 'x', type: 'button', 'aria-label': 'Close', onclick: closeModal }, '×'),
+      el('h2', null, g.name),
+      el('div', { class: 'tags' }, g.genres.map((x) => el('span', { class: 'tag' }, x)), el('span', { class: 'tag' }, LEN_LABEL[g.sessionLen]),
+        g.keywords.map((x) => el('span', { class: 'tag kw' }, '#' + x)),
+        g.verified && el('span', { class: 'tag ok' }, 'Verified'), g.sponsored && el('span', { class: 'tag spon' }, 'Sponsored'), g.sample && el('span', { class: 'tag' }, 'Sample game')),
+      el('p', { class: 'desc', style: 'font-size:15px' }, g.desc),
+      checklist,
+      el('div', { class: 'storebtns' }, g.stores.map((s) => storeButton(g, s))),
+      el('p', { class: 'note' }, 'Links open the official store page.' + (g.sponsored ? ' This game is a paid placement.' : '')))));
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  escHandler = (e) => { if (e.key === 'Escape') closeModal(); };
+  document.addEventListener('keydown', escHandler);
+}
+function closeModal() {
+  if (!modal.classList.contains('open')) return;
+  modal.classList.remove('open'); modal.replaceChildren(); document.body.style.overflow = '';
+  document.removeEventListener('keydown', escHandler);
+}
+modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+/* ----------------------------------------------------------------- submit */
+/* GitHub Pages has no server, so this page builds a submission entry and opens a prefilled GitHub issue. */
+const LINK_RULES = {
+  ios: /^https:\/\/apps\.apple\.com\/\S+$/i, android: /^https:\/\/play\.google\.com\/store\/apps\/\S*$/i,
+  steam: /^https:\/\/store\.steampowered\.com\/app\/\d+(\/\S*)?$/i, web: /^https:\/\/\S+$/i
+};
+const LINK_LABEL = { ios: 'App Store', android: 'Google Play', steam: 'Steam', web: 'website' };
+const slug = (s) => (s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'game');
+
+function viewSubmit() {
+  const picked = new Set(), kw = [], f = {};
+  const maxKw = DATA.maxKeywords || 6;
+  const out = el('div'), err = el('div', { class: 'err hidden' });
+  const field = (n, e) => (f[n] = e);
+
+  const genreChips = el('div', { class: 'chips' }, DATA.genres.map((g) => {
+    const c = el('button', { type: 'button', class: 'chip' }, g);
+    c.addEventListener('click', () => {
+      if (picked.has(g)) picked.delete(g); else if (picked.size < 3) picked.add(g);
+      genreChips.querySelectorAll('.chip').forEach((x) => x.classList.toggle('sel', picked.has(x.textContent)));
+    });
+    return c;
+  }));
+  const kwSelected = el('div', { class: 'chips', style: 'margin-bottom:10px;min-height:8px' }), kwSuggest = el('div', { class: 'chips' }), kwCount = el('span', { class: 'meta' });
+  const kwInput = el('input', { placeholder: 'Type your own and press Enter', maxlength: 24, style: 'margin:0' });
+  function paintKw() {
+    kwCount.textContent = kw.length + ' / ' + maxKw;
+    kwSelected.replaceChildren(...kw.map((k) => { const c = el('button', { type: 'button', class: 'chip sel', title: 'Remove' }, k + ' ×'); c.addEventListener('click', () => { kw.splice(kw.indexOf(k), 1); paintKw(); }); return c; }));
+    kwSuggest.replaceChildren(...(DATA.keywords || []).filter((k) => !kw.includes(k)).map((k) => { const c = el('button', { type: 'button', class: 'chip' + (kw.length >= maxKw ? ' dis' : '') }, k); c.addEventListener('click', () => addKw(k)); return c; }));
+  }
+  function addKw(raw) { const w = String(raw).trim().replace(/\s+/g, ' ').toLowerCase(); if (!w || kw.includes(w) || kw.length >= maxKw) return; kw.push(w); paintKw(); }
+  kwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addKw(kwInput.value); kwInput.value = ''; } });
+
+  const link = (n, label, ph, ico) => el('label', null, el('span', { class: 'inline' }, (() => { const i = icon(ico); i.style.cssText = 'width:18px;height:18px;margin-right:8px'; return i; })(), label), field(n, el('input', { type: 'url', placeholder: ph })));
+  const demoSel = field('demo', el('select', null, el('option', { value: 'attach' }, 'I will attach my HTML demo to the issue (as a .zip, 1 MB max)'), el('option', { value: 'embed' }, 'My game is already hosted (embed link)')));
+  const demoEmbed = el('label', { class: 'hidden' }, 'Embed link (https://)', field('embed', el('input', { type: 'url', placeholder: 'https://itch.io/embed-upload/...' })));
+  demoSel.addEventListener('change', () => demoEmbed.classList.toggle('hidden', demoSel.value !== 'embed'));
+  const coverSel = field('coverMode', el('select', null, el('option', { value: 'link' }, 'I have an image link'), el('option', { value: 'attach' }, 'I will attach the image to the issue')));
+  const coverLink = el('label', null, 'Cover art link (https://)', field('cover', el('input', { type: 'url', placeholder: 'https://' })));
+  coverSel.addEventListener('change', () => coverLink.classList.toggle('hidden', coverSel.value !== 'link'));
+
+  function build() {
+    const name = f.name.value.trim(), desc = f.desc.value.trim();
+    if (name.length < 2 || name.length > 60) throw new Error('Game name is required (2-60 characters).');
+    if (desc.length < 10 || desc.length > 300) throw new Error('Add a short description (10-300 characters).');
+    if (!picked.size) throw new Error('Pick 1-3 genres.');
+    const stores = {};
+    for (const k of Object.keys(LINK_RULES)) { const v = f[k].value.trim(); if (!v) continue; if (!LINK_RULES[k].test(v)) throw new Error('The ' + LINK_LABEL[k] + ' link does not look right. Paste the full https:// address.'); stores[k] = v; }
+    if (!Object.keys(stores).length) throw new Error('Add at least one link (App Store, Google Play, Steam or website).');
+    const id = slug(name);
+    let cover;
+    if (coverSel.value === 'link') { cover = f.cover.value.trim(); if (!/^https:\/\/\S+$/i.test(cover)) throw new Error('Cover art is required. Paste an https:// image link or choose "attach".'); } else cover = 'covers/' + id + '.png';
+    let demo;
+    if (demoSel.value === 'embed') { const u = f.embed.value.trim(); if (!/^https:\/\/\S+$/i.test(u)) throw new Error('A demo is required. Paste your https:// embed link.'); demo = { kind: 'embed', src: u }; } else demo = { kind: 'upload', src: 'demos/' + id + '.html' };
+    return { entry: { id, name, desc, genres: [...picked], keywords: [...kw], sessionLen: f.len.value, color: f.color.value, cover, stores, demo, verified: false, sponsored: false }, attach: { demo: demoSel.value === 'attach', cover: coverSel.value === 'attach' } };
+  }
+  const form = el('form', { novalidate: true },
+    el('div', { class: 'row2' },
+      el('label', null, 'Game name', field('name', el('input', { maxlength: 60, placeholder: 'e.g. Pixel Pirates' }))),
+      el('label', null, 'Session length', field('len', el('select', null, Object.entries(LEN_LABEL).map(([v, l]) => el('option', { value: v }, l)))))),
+    el('label', null, 'Short description', el('small', null, '10-300 characters'), field('desc', el('textarea', { maxlength: 300, placeholder: 'What is the game and why is it fun?' }))),
+    el('div', { class: 'q' }, el('b', null, 'Genres (pick 1-3)'), genreChips),
+    el('div', { class: 'q' }, el('b', null, 'Keywords ', kwCount), kwSelected, kwSuggest, el('div', { style: 'margin-top:10px' }, kwInput)),
+    el('h2', null, 'Where can people get it?'),
+    el('div', { class: 'row2' }, link('ios', 'App Store link', 'https://apps.apple.com/...', 'apple'), link('android', 'Google Play link', 'https://play.google.com/store/apps/details?id=...', 'play'),
+      link('steam', 'Steam link', 'https://store.steampowered.com/app/123456/', 'steam'), link('web', 'Play on the web (full game)', 'https://yourgame.com', 'globe')),
+    el('h2', null, 'Playable demo (required)'),
+    el('label', null, 'How will you send the demo?', demoSel), demoEmbed,
+    el('h2', null, 'Cover art (required)'),
+    el('label', null, 'Cover art', coverSel), coverLink,
+    el('label', null, 'Background color', el('small', null, 'Shows behind your cover art so it is never cropped.'), field('color', el('input', { type: 'color', value: '#1a1f3d' }))),
+    el('label', { class: 'inline' }, field('agree', el('input', { type: 'checkbox' })), 'I own this game (or have permission) and allow it to be listed with a hosted demo.'),
+    err, el('button', { class: 'btn green', type: 'submit' }, 'Create my submission'));
+  paintKw();
+
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault(); err.classList.add('hidden'); out.replaceChildren();
+    try {
+      if (!f.agree.checked) throw new Error('Please confirm you own this game and allow it to be listed.');
+      const { entry, attach } = build();
+      const json = JSON.stringify(entry, null, 2);
+      const body = ['**Game submission**', '', '```json', json, '```', '',
+        ...(attach.demo || attach.cover ? ['**Please attach to this issue (drag & drop):**', attach.demo ? '- [ ] `' + entry.id + '.html` demo, zipped as a .zip (1 MB max, one self-contained HTML file)' : '', attach.cover ? '- [ ] cover image (PNG/JPG/WebP)' : '', ''].filter((x) => x !== '') : []),
+        '- [x] I own this game (or have permission) and allow it to be listed.'].join('\n');
+      const url = 'https://github.com/' + REPO + '/issues/new?title=' + encodeURIComponent('Game submission: ' + entry.name) + '&body=' + encodeURIComponent(body);
+      const copy = el('button', { class: 'btn alt', type: 'button' }, 'Copy entry');
+      copy.addEventListener('click', () => { navigator.clipboard.writeText(json).then(() => { copy.textContent = 'Copied!'; }).catch(() => { copy.textContent = 'Select and copy it manually'; }); });
+      out.append(el('div', { class: 'good' }, el('b', null, 'Your submission is ready.'),
+        el('p', null, 'Open the prefilled GitHub issue and press "Submit new issue" (you need a free GitHub account).' + (attach.demo || attach.cover ? ' Then drag your files onto the issue.' : '')),
+        url.length > 7500 ? el('p', null, 'Your entry is long, so the link may be cut off. Copy the entry below and paste it into a new issue instead.') : null,
+        el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin:10px 0' }, el('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener' }, 'Open the GitHub issue'), copy),
+        el('pre', null, json)));
+      out.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); err.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  });
+
+  app.replaceChildren(
+    el('section', { class: 'hero' }, el('h1', null, 'Add your ', el('span', { class: 'grad' }, 'game')),
+      el('p', { class: 'sub' }, 'Every game needs cover art, a background color and a short playable demo (one HTML file, 1 MB max). Fill this in and we will open a GitHub issue for you. Once the game is reviewed it is added to the site.')),
+    el('div', { class: 'panel' }, form), out,
+    el('div', { class: 'panel' }, el('h2', { style: 'margin-top:0' }, 'What "Verified" means'),
+      el('ul', { class: 'check' }, ['A reviewer plays the demo start to finish', 'Gameplay matches the version on the store', 'No fake or scripted footage, no hidden ads or redirects', 'Demo runs in a sandbox with no internet access', 'You confirmed you own the game and allow hosting'].map((t) => el('li', null, icon('check'), t))),
+      el('p', { class: 'note' }, 'Want a Sponsored spot at the top of the site? Mention it in your issue.')));
+}
+
+load();
+</script>
+</body>
+</html>

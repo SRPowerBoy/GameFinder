@@ -1,0 +1,294 @@
+{
+  "genres": [
+    "Action",
+    "Adventure",
+    "Arcade",
+    "Board & Card",
+    "Casual",
+    "Cozy",
+    "Educational",
+    "Fighting",
+    "Horror",
+    "Idle & Clicker",
+    "Music & Rhythm",
+    "Platformer",
+    "Puzzle",
+    "Racing",
+    "Roguelike",
+    "RPG",
+    "Sandbox",
+    "Shooter",
+    "Simulation",
+    "Sports",
+    "Strategy",
+    "Survival",
+    "Tower Defense",
+    "Trivia & Word",
+    "Visual Novel"
+  ],
+  "keywords": [
+    "pixel art",
+    "relaxing",
+    "cute",
+    "fast-paced",
+    "retro",
+    "funny",
+    "atmospheric",
+    "story-rich",
+    "dark",
+    "anime",
+    "fantasy",
+    "sci-fi",
+    "space",
+    "medieval",
+    "cars",
+    "farming",
+    "crafting",
+    "physics",
+    "turn-based",
+    "real-time",
+    "procedural",
+    "offline",
+    "one-handed",
+    "singleplayer",
+    "multiplayer",
+    "co-op",
+    "competitive",
+    "short sessions",
+    "pets",
+    "cooking",
+    "magic",
+    "zombies",
+    "pirates",
+    "robots",
+    "minimalist",
+    "hand-drawn",
+    "3d",
+    "colorful",
+    "difficult",
+    "mind-bending"
+  ],
+  "maxKeywords": 6,
+  "games": [
+    {
+      "id": "cfb788ac",
+      "name": "Tiny Garden",
+      "desc": "Plant, match and grow a calm little garden.",
+      "genres": [
+        "Cozy",
+        "Puzzle"
+      ],
+      "keywords": [
+        "relaxing",
+        "cute",
+        "offline"
+      ],
+      "sessionLen": "short",
+      "color": "#1f6f4a",
+      "cover": "covers/cfb788ac.svg",
+      "stores": {
+        "ios": "https://apps.apple.com/",
+        "android": "https://play.google.com/store/apps"
+      },
+      "demo": {
+        "kind": "upload",
+        "src": "demos/cfb788ac.html"
+      },
+      "verified": true,
+      "sponsored": false,
+      "sample": true
+    },
+    {
+      "id": "44b75adc",
+      "name": "Neon Dash",
+      "desc": "One-thumb arcade dodging at stupid speed.",
+      "genres": [
+        "Action",
+        "Racing"
+      ],
+      "keywords": [
+        "fast-paced",
+        "one-handed",
+        "retro"
+      ],
+      "sessionLen": "short",
+      "color": "#5a2aa8",
+      "cover": "covers/44b75adc.svg",
+      "stores": {
+        "ios": "https://apps.apple.com/",
+        "android": "https://play.google.com/store/apps"
+      },
+      "demo": {
+        "kind": "upload",
+        "src": "demos/44b75adc.html"
+      },
+      "verified": true,
+      "sponsored": false,
+      "sample": true
+    },
+    {
+      "id": "610c8026",
+      "name": "Castle Cards",
+      "desc": "A deck-building siege game with quick turns.",
+      "genres": [
+        "Strategy"
+      ],
+      "keywords": [
+        "turn-based",
+        "medieval",
+        "competitive"
+      ],
+      "sessionLen": "long",
+      "color": "#a85a2a",
+      "cover": "covers/610c8026.svg",
+      "stores": {
+        "steam": "https://store.steampowered.com/"
+      },
+      "demo": {
+        "kind": "upload",
+        "src": "demos/610c8026.html"
+      },
+      "verified": false,
+      "sponsored": false,
+      "sample": true
+    },
+    {
+      "id": "d6a7d49a",
+      "name": "Cozy Cafe Co.",
+      "desc": "Run a tiny cafe, one latte at a time.",
+      "genres": [
+        "Cozy",
+        "Simulation"
+      ],
+      "keywords": [
+        "relaxing",
+        "cute",
+        "cooking"
+      ],
+      "sessionLen": "medium",
+      "color": "#8a5a3a",
+      "cover": "covers/d6a7d49a.svg",
+      "stores": {
+        "ios": "https://apps.apple.com/",
+        "android": "https://play.google.com/store/apps"
+      },
+      "demo": {
+        "kind": "upload",
+        "src": "demos/d6a7d49a.html"
+      },
+      "verified": false,
+      "sponsored": false,
+      "sample": true
+    },
+    {
+      "id": "3a75f873",
+      "name": "Block Bloom",
+      "desc": "Satisfying block puzzles that never rush you.",
+      "genres": [
+        "Puzzle"
+      ],
+      "keywords": [
+        "relaxing",
+        "offline",
+        "minimalist"
+      ],
+      "sessionLen": "short",
+      "color": "#2a6fa8",
+      "cover": "covers/3a75f873.svg",
+      "stores": {
+        "android": "https://play.google.com/store/apps"
+      },
+      "demo": {
+        "kind": "upload",
+        "src": "demos/3a75f873.html"
+      },
+      "verified": true,
+      "sponsored": false,
+      "sample": true
+    },
+    {
+      "id": "2a471aaa",
+      "name": "Star Farmer",
+      "desc": "Farm on a tiny planet and expand your colony.",
+      "genres": [
+        "Cozy",
+        "Simulation"
+      ],
+      "keywords": [
+        "farming",
+        "space",
+        "crafting"
+      ],
+      "sessionLen": "long",
+      "color": "#2a8aa8",
+      "cover": "covers/2a471aaa.svg",
+      "stores": {
+        "steam": "https://store.steampowered.com/",
+        "ios": "https://apps.apple.com/"
+      },
+      "demo": {
+        "kind": "upload",
+        "src": "demos/2a471aaa.html"
+      },
+      "verified": false,
+      "sponsored": false,
+      "sample": true
+    },
+    {
+      "id": "34455471",
+      "name": "Drift Kings",
+      "desc": "Drift, boost, repeat. Races under 60 seconds.",
+      "genres": [
+        "Racing",
+        "Action"
+      ],
+      "keywords": [
+        "fast-paced",
+        "cars",
+        "competitive"
+      ],
+      "sessionLen": "short",
+      "color": "#a8742a",
+      "cover": "covers/34455471.svg",
+      "stores": {
+        "ios": "https://apps.apple.com/",
+        "android": "https://play.google.com/store/apps"
+      },
+      "demo": {
+        "kind": "upload",
+        "src": "demos/34455471.html"
+      },
+      "verified": true,
+      "sponsored": true,
+      "sample": true
+    },
+    {
+      "id": "276627e6",
+      "name": "Mystic Match",
+      "desc": "Match magic tiles and unlock a story.",
+      "genres": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "keywords": [
+        "fantasy",
+        "magic",
+        "story-rich"
+      ],
+      "sessionLen": "medium",
+      "color": "#6a2aa8",
+      "cover": "covers/276627e6.svg",
+      "stores": {
+        "ios": "https://apps.apple.com/",
+        "android": "https://play.google.com/store/apps"
+      },
+      "demo": {
+        "kind": "upload",
+        "src": "demos/276627e6.html"
+      },
+      "verified": false,
+      "sponsored": true,
+      "sample": true
+    }
+  ]
+}

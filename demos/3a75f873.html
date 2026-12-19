@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="margin:0;overflow:hidden;background:#2a6fa8;color:#fff;font-family:system-ui,sans-serif;text-align:center;user-select:none;touch-action:manipulation">
+<div style="padding:12px;font-weight:700">Block Bloom – 30 second demo</div>
+<div>Score <b id=s>0</b> · Time <b id=t>30</b></div>
+<canvas id=c width=480 height=280 style="background:#0004;border-radius:14px;margin-top:10px;max-width:94%;max-height:52vh"></canvas>
+<div id=m style="margin-top:10px">Tap the 🧩!</div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');let sc=0,t=30,px=100,py=100,run=true;
+function mv(){px=34+Math.random()*(c.width-68);py=44+Math.random()*(c.height-88)}
+function dr(){x.clearRect(0,0,c.width,c.height);x.font='42px serif';x.textAlign='center';x.fillText('🧩',px,py+14)}
+c.addEventListener('pointerdown',e=>{if(!run)return;const r=c.getBoundingClientRect(),k=c.width/r.width,mx=(e.clientX-r.left)*k,my=(e.clientY-r.top)*k;
+ if(Math.hypot(mx-px,my-py)<34){sc++;document.getElementById('s').textContent=sc;mv();dr()}});
+setInterval(()=>{if(!run)return;t--;document.getElementById('t').textContent=t;if(t<=0){run=false;document.getElementById('m').textContent='Demo over! Final score '+sc+'. Like it? Get the full game below.'}},1000);
+setInterval(()=>{if(run){mv();dr()}},1100);mv();dr();
+</script></body>
