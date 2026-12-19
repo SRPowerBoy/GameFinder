@@ -26,6 +26,10 @@ Every game needs cover art, a `color` (background behind the cover), a playable 
 
 Set `"sponsored": true` on a game in `games.json`. Sponsored games appear in their own labeled section at the very top of the site and never change the "Picked for you" rankings.
 
+## Optional AI search
+
+If `games.json` has `"aiSearchUrl": "https://your-server/api/ai-search"` (a running copy of the TryFirst backend with an API key), an "Ask AI" box appears on the home page. Leave it out and the box is hidden. The key lives only on that server, never in this site.
+
 ## How demos are kept safe
 
 Demos are loaded as text and shown in an iframe with `sandbox="allow-scripts"` (no access to this site, cookies or storage) and a Content-Security-Policy that blocks every network request. Still, **read a demo before publishing it.**

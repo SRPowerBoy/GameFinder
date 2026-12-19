@@ -1,15 +1,82 @@
-<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<body style="margin:0;overflow:hidden;background:#6a2aa8;color:#fff;font-family:system-ui,sans-serif;text-align:center;user-select:none;touch-action:manipulation">
-<div style="padding:12px;font-weight:700">Mystic Match – 30 second demo</div>
-<div>Score <b id=s>0</b> · Time <b id=t>30</b></div>
-<canvas id=c width=480 height=280 style="background:#0004;border-radius:14px;margin-top:10px;max-width:94%;max-height:52vh"></canvas>
-<div id=m style="margin-top:10px">Tap the 🔮!</div>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Mystic Match demo</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:radial-gradient(circle at 50% 20%,#4b2a8a,#1d0f3d 65%,#0e0620);font-family:Georgia,'Palatino Linotype',serif;color:#f1e6ff;user-select:none;-webkit-user-select:none;touch-action:none}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px}
+#hud{display:flex;gap:8px;width:min(96vw,460px);justify-content:space-between;align-items:center}
+.pill{background:#ffffff17;border:2px solid #c9a6ff44;border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px}.pill b{font-size:19px;color:#ffe27a}
+#goal{width:min(96vw,460px);height:14px;border-radius:8px;background:#0006;border:2px solid #c9a6ff55;overflow:hidden;position:relative}
+#goal i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ff7ad9,#ffe27a);transition:width .3s}
+#goal span{position:absolute;inset:0;text-align:center;font:700 10px/10px Georgia;letter-spacing:.08em;text-shadow:0 1px 2px #000}
+canvas{touch-action:none;border-radius:20px;box-shadow:0 0 0 3px #c9a6ff55,0 16px 40px #0008}
+#msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0e0620e6;text-align:center;padding:20px}
+#msg.on{display:flex}#msg .box{background:#2a1558;border:3px solid #c9a6ff;border-radius:22px;padding:24px 28px;max-width:400px}
+#msg h2{font-size:28px;color:#ffe27a}#msg p{margin:8px 0;line-height:1.35}
+#msg button{margin-top:8px;font:700 16px Georgia;padding:11px 26px;border:0;border-radius:999px;background:linear-gradient(#ffe27a,#f0a82a);color:#3a1a00;cursor:pointer;box-shadow:0 4px 0 #a86f10}
+</style></head><body>
+<div id="app"><div id="hud"><div class="pill">Score <b id="sc">0</b></div><div class="pill">Moves <b id="mv">25</b></div></div><div id="goal"><i id="gi"></i><span id="gt"></span></div><canvas id="c"></canvas></div>
+<div id="msg"><div class="box"><h2 id="mh"></h2><p id="mp"></p><p>Chapter 2 of the full game is waiting: 300 levels, a story and power-ups. Get it below.</p><button id="again">Play again</button></div></div>
 <script>
-const c=document.getElementById('c'),x=c.getContext('2d');let sc=0,t=30,px=100,py=100,run=true;
-function mv(){px=34+Math.random()*(c.width-68);py=44+Math.random()*(c.height-88)}
-function dr(){x.clearRect(0,0,c.width,c.height);x.font='42px serif';x.textAlign='center';x.fillText('🔮',px,py+14)}
-c.addEventListener('pointerdown',e=>{if(!run)return;const r=c.getBoundingClientRect(),k=c.width/r.width,mx=(e.clientX-r.left)*k,my=(e.clientY-r.top)*k;
- if(Math.hypot(mx-px,my-py)<34){sc++;document.getElementById('s').textContent=sc;mv();dr()}});
-setInterval(()=>{if(!run)return;t--;document.getElementById('t').textContent=t;if(t<=0){run=false;document.getElementById('m').textContent='Demo over! Final score '+sc+'. Like it? Get the full game below.'}},1000);
-setInterval(()=>{if(run){mv();dr()}},1100);mv();dr();
-</script></body>
+const N=7,TYPES=6,GOAL=1200;
+const PAL=[['#ff8a9a','#e0143c','#7a0a22'],['#8fc4ff','#1f6fe0','#0a2f7a'],['#8dffb2','#14b85a','#066a30'],['#ffe98a','#f0b400','#8a6200'],['#e0b0ff','#9b3be0','#4a1580'],['#ffc0ef','#ff5cc8','#8a1a6a']];
+const c=document.getElementById('c'),x=c.getContext('2d');let cs,S;
+function fit(){const dpr=Math.min(2,devicePixelRatio||1);S=Math.floor(Math.min(innerWidth*.96,innerHeight-96,460));cs=S/N;c.style.width=c.style.height=S+'px';c.width=c.height=S*dpr;x.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',fit);
+let B,score,moves,sel,phase,pt,chain,parts,floats,hint,hintT,tNow=0,drag=null,swapA,swapB,over;
+const rnd=()=>Math.floor(Math.random()*TYPES);
+const mk=(t,r,cc,fromY)=>({t,x:cc,y:fromY===undefined?r:fromY,s:1,dead:false});
+function init(){B=Array.from({length:N},()=>Array(N).fill(null));
+ for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++){let t;do{t=rnd()}while((cc>=2&&B[r][cc-1]&&B[r][cc-2]&&B[r][cc-1].t===t&&B[r][cc-2].t===t)||(r>=2&&B[r-1][cc].t===t&&B[r-2][cc].t===t));B[r][cc]=mk(t,r,cc,r-N-1)}
+ phase='fall';over=false;score=0;moves=25;sel=null;chain=0;parts=[];floats=[];hintT=0;hint=null;document.getElementById('msg').classList.remove('on');ui()}
+function ui(){document.getElementById('sc').textContent=score;document.getElementById('mv').textContent=moves;document.getElementById('gi').style.width=Math.min(1,score/GOAL)*100+'%';document.getElementById('gt').textContent='CHAPTER 2 UNLOCKS AT '+GOAL}
+function matches(){const m=new Set();for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++){const g=B[r][cc];if(!g||g.dead)continue;
+  let k=1;while(cc+k<N&&B[r][cc+k]&&!B[r][cc+k].dead&&B[r][cc+k].t===g.t)k++;if(k>=3)for(let i=0;i<k;i++)m.add(B[r][cc+i]);
+  k=1;while(r+k<N&&B[r+k][cc]&&!B[r+k][cc].dead&&B[r+k][cc].t===g.t)k++;if(k>=3)for(let i=0;i<k;i++)m.add(B[r+i][cc])}return m}
+function swap(a,b){const g1=B[a.r][a.c],g2=B[b.r][b.c];B[a.r][a.c]=g2;B[b.r][b.c]=g1}
+function anyMove(){for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++)for(const [dr,dc] of [[0,1],[1,0]]){const r2=r+dr,c2=cc+dc;if(r2>=N||c2>=N)continue;swap({r,c:cc},{r:r2,c:c2});const ok=matches().size>0;swap({r,c:cc},{r:r2,c:c2});if(ok)return{r,c:cc,r2,c2}}return null}
+function tryswap(a,b){if(phase!=='idle'||over)return;if(Math.abs(a.r-b.r)+Math.abs(a.c-b.c)!==1)return;swap(a,b);swapA=a;swapB=b;phase='swap';pt=0;sel=null;hint=null;hintT=0}
+function clearMatches(){const m=matches();if(!m.size)return false;chain++;const pts=m.size*10*chain+(m.size>3?(m.size-3)*20:0);score+=pts;ui();
+ let cx=0,cy=0;m.forEach(g=>{g.dead=true;cx+=g.x;cy+=g.y;for(let k=0;k<8;k++){const a=Math.random()*6.28,s=60+Math.random()*130;parts.push({x:(g.x+.5)*cs,y:(g.y+.5)*cs,vx:Math.cos(a)*s,vy:Math.sin(a)*s-50,l:.7,c:PAL[g.t][0],r:2+Math.random()*3})}});
+ floats.push({t:'+'+pts+(chain>1?'  x'+chain:''),x:(cx/m.size+.5)*cs,y:(cy/m.size+.5)*cs,l:1.1});phase='clear';pt=0;return true}
+function gravity(){for(let cc=0;cc<N;cc++){const col=[];for(let r=N-1;r>=0;r--)if(B[r][cc]&&!B[r][cc].dead)col.push(B[r][cc]);else B[r][cc]=null;
+  let r=N-1;for(const g of col){B[r][cc]=g;r--}let k=1;for(;r>=0;r--){B[r][cc]=mk(rnd(),r,cc,-k++)}}phase='fall'}
+function end(win){over=true;setTimeout(()=>{document.getElementById('mh').textContent=win?'Chapter unlocked!':'Out of moves';document.getElementById('mp').textContent=win?'You reached '+score+' points with '+moves+' moves left.':'You scored '+score+' of '+GOAL+'. Look for 4 and 5 in a row and set up cascades.';document.getElementById('msg').classList.add('on')},800)}
+function update(dt){tNow+=dt;
+ for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++){const g=B[r][cc];if(!g)continue;
+  if(g.dead){g.s=Math.max(0,g.s-dt*5);continue}
+  const spd=phase==='fall'?14:12;g.x+=(cc-g.x)*Math.min(1,dt*spd);const dy=r-g.y;g.y+=dy*Math.min(1,dt*(phase==='fall'?9:spd))+ (phase==='fall'&&dy>0?Math.min(dy,dt*9):0);if(Math.abs(g.x-cc)<.01)g.x=cc;if(Math.abs(r-g.y)<.012)g.y=r}
+ if(phase==='swap'){pt+=dt;if(pt>.2){if(clearMatches()){moves--;chain=0;chain=0;ui();}else{swap(swapA,swapB);phase='swapback';pt=0}}}
+ else if(phase==='swapback'){pt+=dt;if(pt>.2)phase='idle'}
+ else if(phase==='clear'){pt+=dt;if(pt>.25){gravity()}}
+ else if(phase==='fall'){let settled=true;for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++){const g=B[r][cc];if(g&&(Math.abs(g.y-r)>.02||Math.abs(g.x-cc)>.02))settled=false}
+  if(settled){if(!clearMatches()){phase='idle';const wasChain=chain;chain=0;if(moves<=0||score>=GOAL){if(!over)end(score>=GOAL)}else if(!anyMove()){floats.push({t:'No moves: shuffling!',x:S/2,y:S/2,l:1.4});for(let i=0;i<50;i++){const a=Math.floor(Math.random()*N*N),b=Math.floor(Math.random()*N*N);const A=B[(a/N)|0][a%N],Bb=B[(b/N)|0][b%N];B[(a/N)|0][a%N]=Bb;B[(b/N)|0][b%N]=A}if(matches().size||!anyMove())init2()}}}}
+ else if(phase==='idle'&&!over){hintT+=dt;if(hintT>5&&!hint)hint=anyMove()}
+ parts=parts.filter(p=>(p.l-=dt)>0);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt}
+ floats=floats.filter(f=>(f.l-=dt)>0)}
+function init2(){const keep=score,mv=moves;init();score=keep;moves=mv;ui()}
+function shape(t,cx,cy,r){x.beginPath();
+ if(t===0){x.moveTo(cx,cy-r);x.lineTo(cx+r*.85,cy);x.lineTo(cx,cy+r);x.lineTo(cx-r*.85,cy)}
+ else if(t===1){x.arc(cx,cy,r*.9,0,6.3)}
+ else if(t===2){for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}}
+ else if(t===3){x.moveTo(cx,cy-r);x.lineTo(cx+r*.95,cy+r*.75);x.lineTo(cx-r*.95,cy+r*.75)}
+ else if(t===4){x.roundRect(cx-r*.78,cy-r*.78,r*1.56,r*1.56,r*.3)}
+ else{for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.48:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}}x.closePath()}
+function gem(g,px,py){const r=cs*.4*g.s;if(r<=0)return;const cx=px+cs/2,cy=py+cs/2,p=PAL[g.t];x.save();x.shadowColor=p[1];x.shadowBlur=14;shape(g.t,cx,cy,r);const gr=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r);gr.addColorStop(0,p[0]);gr.addColorStop(.55,p[1]);gr.addColorStop(1,p[2]);x.fillStyle=gr;x.fill();x.shadowBlur=0;x.lineWidth=2;x.strokeStyle=p[0]+'cc';x.stroke();
+ x.save();shape(g.t,cx,cy,r);x.clip();x.fillStyle='#ffffff55';x.beginPath();x.moveTo(cx-r,cy-r);x.lineTo(cx+r*.3,cy-r);x.lineTo(cx-r*.5,cy+r*.5);x.lineTo(cx-r,cy+r*.2);x.fill();x.fillStyle='#ffffff99';x.beginPath();x.arc(cx-r*.35,cy-r*.4,r*.12,0,6.3);x.fill();x.restore();x.restore()}
+function draw(){x.clearRect(0,0,S,S);let g=x.createLinearGradient(0,0,S,S);g.addColorStop(0,'#2d1666');g.addColorStop(1,'#1a0c3c');x.fillStyle=g;x.fillRect(0,0,S,S);
+ for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++){x.fillStyle=(r+cc)%2?'#ffffff0d':'#ffffff06';x.fillRect(cc*cs,r*cs,cs,cs)}
+ if(sel){x.strokeStyle='#ffe27a';x.lineWidth=3;x.shadowColor='#ffe27a';x.shadowBlur=14;x.beginPath();x.roundRect(sel.c*cs+3,sel.r*cs+3,cs-6,cs-6,10);x.stroke();x.shadowBlur=0}
+ for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++){const gm=B[r][cc];if(!gm)continue;const pulse=hint&&((hint.r===r&&hint.c===cc)||(hint.r2===r&&hint.c2===cc))?1+.12*Math.sin(tNow*8):1;gm.s=gm.dead?gm.s:pulse;gem(gm,gm.x*cs,gm.y*cs)}
+ for(const p of parts){x.globalAlpha=Math.max(0,p.l/.7);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fill()}x.globalAlpha=1;
+ for(const f of floats){x.globalAlpha=Math.min(1,f.l*1.6);x.font='700 '+Math.floor(cs*.34)+'px Georgia';x.textAlign='center';x.strokeStyle='#1a0c3c';x.lineWidth=5;x.strokeText(f.t,f.x,f.y-(1.1-f.l)*50);x.fillStyle='#ffe27a';x.fillText(f.t,f.x,f.y-(1.1-f.l)*50)}x.globalAlpha=1}
+function cell(e){const r=c.getBoundingClientRect();return{c:Math.floor((e.clientX-r.left)/r.width*N),r:Math.floor((e.clientY-r.top)/r.height*N),px:e.clientX,py:e.clientY}}
+c.addEventListener('pointerdown',e=>{if(phase!=='idle'||over)return;const q=cell(e);if(q.r<0||q.c<0||q.r>=N||q.c>=N)return;
+ if(sel&&Math.abs(sel.r-q.r)+Math.abs(sel.c-q.c)===1){tryswap(sel,q);drag=null}else{sel={r:q.r,c:q.c};drag={q,px:e.clientX,py:e.clientY}}hint=null;hintT=0});
+c.addEventListener('pointermove',e=>{if(!drag||phase!=='idle'||!sel)return;const dx=e.clientX-drag.px,dy=e.clientY-drag.py,th=cs*.45*(c.getBoundingClientRect().width/S);
+ if(Math.abs(dx)>th||Math.abs(dy)>th){const o=Math.abs(dx)>Math.abs(dy)?{r:sel.r,c:sel.c+Math.sign(dx)}:{r:sel.r+Math.sign(dy),c:sel.c};if(o.r>=0&&o.c>=0&&o.r<N&&o.c<N)tryswap(sel,o);drag=null}});
+c.addEventListener('pointerup',()=>{drag=null});
+document.getElementById('again').onclick=init;
+let last=performance.now();function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();requestAnimationFrame(loop)}
+fit();init();requestAnimationFrame(loop);
+</script></body></html>

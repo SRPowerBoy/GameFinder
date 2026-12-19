@@ -1,17 +1,77 @@
-<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<body style="margin:0;overflow:hidden;background:#8a5a3a;color:#fff;font-family:system-ui,sans-serif;text-align:center;user-select:none;touch-action:none">
-<div style="padding:12px;font-weight:700">Cozy Cafe Co. – dodge demo</div>
-<div>Survived <b id=s>0</b>s · Move your mouse or finger</div>
-<canvas id=c width=480 height=300 style="background:#0005;border-radius:14px;margin-top:10px;max-width:94%;max-height:52vh"></canvas>
-<div id=m style="margin-top:10px">&nbsp;</div>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Cozy Cafe Co. demo</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;font-family:'Trebuchet MS',system-ui,sans-serif;color:#4a2c17;user-select:none;-webkit-user-select:none;touch-action:manipulation;background:linear-gradient(#ffe9c9,#f6c999 55%,#c98a5a)}
+#app{height:100%;display:flex;flex-direction:column;max-width:860px;margin:0 auto;padding:8px 10px;gap:8px}
+#top{display:flex;gap:8px;justify-content:space-between}
+.pill{background:#fff8ecdd;border:2px solid #c98a5a55;border-radius:999px;padding:4px 14px;font-weight:800;font-size:15px}
+#time{position:relative;overflow:hidden;min-width:110px;text-align:center}#time i{position:absolute;inset:0 auto 0 0;background:#ffd18a;z-index:0;transition:width .3s linear}#time span{position:relative;z-index:1}
+#cust{display:flex;gap:10px;justify-content:center;min-height:clamp(120px,27vh,170px);align-items:flex-end}
+.slot{width:clamp(96px,29vw,170px);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.cu{width:100%;cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:transform .25s}
+.cu:hover{transform:translateY(-4px)}
+.bubble{background:#fffdf6;border:2px solid #c98a5a;border-radius:16px;padding:5px 8px;text-align:center;position:relative;width:100%;box-shadow:0 3px 0 #c98a5a55}
+.bubble:after{content:'';position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:#fffdf6;border-right:2px solid #c98a5a;border-bottom:2px solid #c98a5a;transform:translateX(-50%) rotate(45deg)}
+.bubble b{display:block;font-size:clamp(12px,2vh,15px)}.bubble small{display:block;font-size:clamp(11px,1.8vh,14px);letter-spacing:1px}
+.pat{height:6px;background:#0002;border-radius:4px;margin-top:4px;overflow:hidden}.pat i{display:block;height:100%;background:#6fc46f;transition:width .2s linear,background .3s}
+.face{font-size:clamp(40px,9vh,64px);line-height:1;margin-top:12px;filter:drop-shadow(0 3px 0 #0002)}
+.cu.happy .face{animation:hop .5s}.cu.leave{animation:bye .5s forwards}
+@keyframes hop{50%{transform:translateY(-18px)}}@keyframes bye{to{transform:translateX(60px);opacity:0}}
+#counter{flex:1;background:linear-gradient(#a8693a,#7a4724);border-radius:22px 22px 0 0;border-top:6px solid #c98a5a;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 6px 0 #0001;min-height:0}
+#stage{display:flex;gap:12px;align-items:center;justify-content:center}
+#cup{width:clamp(70px,16vh,110px);aspect-ratio:3/4;background:#fffdf6dd;border:4px solid #fff;border-radius:6px 6px 26px 26px;position:relative;overflow:hidden;box-shadow:0 5px 0 #0003}
+.layer{position:absolute;left:0;right:0;transition:height .25s,bottom .25s;opacity:.95}
+#cup:after{content:'';position:absolute;right:-26px;top:22%;width:26px;height:34%;border:5px solid #fff;border-left:0;border-radius:0 18px 18px 0}
+#cupwrap{position:relative;padding-right:22px}
+#recipe{color:#ffe9c9;font-weight:800;font-size:clamp(12px,2vh,15px);min-width:100px;text-align:center}
+#ings{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ing{border:0;border-radius:16px;padding:8px 10px;background:linear-gradient(#fff5e0,#f2d4a4);cursor:pointer;font:800 clamp(11px,1.8vh,14px) 'Trebuchet MS',sans-serif;color:#4a2c17;box-shadow:0 4px 0 #b7824d;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:62px}
+.ing span{font-size:clamp(20px,4vh,30px)}.ing:active{transform:translateY(3px);box-shadow:0 1px 0 #b7824d}
+.act{background:linear-gradient(#ffd18a,#f0a640)}.trash{background:linear-gradient(#f4d1c7,#e09a89)}
+.float{position:fixed;font:900 24px system-ui;color:#2f9c43;text-shadow:0 2px 0 #fff;pointer-events:none;animation:fl 1s forwards}@keyframes fl{to{transform:translateY(-50px);opacity:0}}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#4a2c17dd;text-align:center;padding:20px;color:#fff3dc}
+#msg.off{display:none}#msg .box{background:#7a4724;border:4px solid #ffd18a;border-radius:24px;padding:22px 26px;max-width:410px}
+#msg h2{font-size:28px;color:#ffd18a}#msg p{margin:8px 0;line-height:1.35}
+#msg button{margin-top:8px;font:900 17px 'Trebuchet MS';padding:11px 28px;border:0;border-radius:999px;background:linear-gradient(#ffd18a,#f0a640);color:#4a2c17;cursor:pointer;box-shadow:0 4px 0 #b7824d}
+</style></head><body>
+<div id="app">
+ <div id="top"><div class="pill">🪙 <span id="coins">0</span></div><div class="pill" id="time"><i id="tbar"></i><span id="tt">60s</span></div><div class="pill">⭐ <span id="happy">0</span></div></div>
+ <div id="cust"></div>
+ <div id="counter">
+  <div id="stage"><div id="cupwrap"><div id="cup"></div></div><div id="recipe">Tap ingredients to build a drink,<br>then tap the customer!</div></div>
+  <div id="ings"></div>
+ </div>
+</div>
+<div id="msg"><div class="box"><h2 id="mh">Cozy Cafe Co.</h2><p id="mp">Customers order drinks. Tap ingredients in the right combo to fill the cup, then tap the customer to serve. Be quick for tips! The demo lasts one minute.</p><button id="go">Open the cafe</button></div></div>
 <script>
-const c=document.getElementById('c'),x=c.getContext('2d');let px=240,blocks=[],t=0,alive=true,last=performance.now(),spawn=0;
-c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();px=(e.clientX-r.left)*(c.width/r.width)});
-function loop(n){const dt=(n-last)/1000;last=n;
- if(alive){t+=dt;spawn-=dt;if(spawn<=0){spawn=Math.max(.18,.7-t*.02);blocks.push({x:Math.random()*c.width,y:-20,w:20+Math.random()*30,v:120+t*6+Math.random()*80})}
-  blocks.forEach(b=>b.y+=b.v*dt);blocks=blocks.filter(b=>b.y<c.height+30);
-  for(const b of blocks){if(b.y>c.height-48&&b.y<c.height-8&&Math.abs(b.x-px)<b.w/2+14){alive=false;document.getElementById('m').textContent='Crashed after '+t.toFixed(1)+'s. Like it? Get the full game below.'}}}
- x.clearRect(0,0,c.width,c.height);x.fillStyle='#ffd24a';blocks.forEach(b=>x.fillRect(b.x-b.w/2,b.y,b.w,16));
- x.fillStyle='#fff';x.fillRect(px-14,c.height-34,28,24);document.getElementById('s').textContent=t.toFixed(1);requestAnimationFrame(loop)}
-requestAnimationFrame(loop);
-</script></body>
+const ING={espresso:{e:'☕',n:'Espresso',c:'#5b3418'},milk:{e:'🥛',n:'Milk',c:'#f7ead2'},ice:{e:'🧊',n:'Ice',c:'#bfe8f5'},choc:{e:'🍫',n:'Chocolate',c:'#7a3b1d'},matcha:{e:'🍵',n:'Matcha',c:'#9ac75a'},cream:{e:'☁️',n:'Cream',c:'#fffdf6'}};
+const DR=[{n:'Espresso',e:['espresso'],p:3},{n:'Latte',e:['espresso','milk'],p:5},{n:'Iced Latte',e:['espresso','milk','ice'],p:7},{n:'Mocha',e:['espresso','choc','milk'],p:8},{n:'Matcha Latte',e:['matcha','milk'],p:6},{n:'Mocha Supreme',e:['espresso','choc','milk','cream'],p:11}];
+const FACES=['🧑‍🦰','👵','🧔','👩‍🎤','🧑‍🎓','👨‍🍳','🧓','👩‍💼','🐻','🐱'];
+const $=id=>document.getElementById(id);
+let cup=[],slots=[null,null,null],coins=0,happy=0,time=60,run=false,spawnT=0;
+function reset(){cup=[];slots=[null,null,null];coins=0;happy=0;time=60;spawnT=.5;run=true;$('msg').classList.add('off');paint();ings()}
+function ings(){const w=$('ings');w.replaceChildren();for(const k of Object.keys(ING)){const b=document.createElement('button');b.className='ing';b.innerHTML='<span>'+ING[k].e+'</span>'+ING[k].n;b.onclick=()=>{if(!run||cup.length>=5)return;cup.push(k);paint()};w.appendChild(b)}
+ const t=document.createElement('button');t.className='ing trash';t.innerHTML='<span>🗑️</span>Empty cup';t.onclick=()=>{cup=[];paint()};w.appendChild(t)}
+function paintCup(){const c=$('cup');c.replaceChildren();const h=100/5;cup.forEach((k,i)=>{const d=document.createElement('div');d.className='layer';d.style.background=ING[k].c;d.style.bottom=i*h+'%';d.style.height=h+'%';c.appendChild(d)})}
+function paint(){paintCup();const r=$('recipe');r.innerHTML=cup.length?cup.map(k=>ING[k].e).join(' '):'Tap ingredients to build a drink,<br>then tap the customer!';
+ const box=$('cust');box.replaceChildren();slots.forEach((s,i)=>{const sl=document.createElement('div');sl.className='slot';if(s){const d=s.d,cu=document.createElement('div');cu.className='cu'+(s.hap?' happy':'')+(s.leave?' leave':'');
+  cu.innerHTML='<div class="bubble"><b>'+d.n+'</b><small>'+d.e.map(k=>ING[k].e).join('')+'</small><div class="pat"><i style="width:'+Math.max(0,s.pat/s.max*100)+'%;background:'+(s.pat/s.max>.5?'#6fc46f':s.pat/s.max>.25?'#f0b43c':'#e5604d')+'"></i></div></div><div class="face">'+s.f+'</div>';
+  cu.onclick=()=>serve(i);sl.appendChild(cu)}box.appendChild(sl)});
+ $('coins').textContent=coins;$('happy').textContent=happy;$('tt').textContent=Math.ceil(time)+'s';$('tbar').style.width=time/60*100+'%'}
+function tick(){slots.forEach((s,i)=>{if(!s)return;const b=$('cust').children[i]&&$('cust').children[i].querySelector('.pat i');if(b){const r=Math.max(0,s.pat/s.max);b.style.width=r*100+'%';b.style.background=r>.5?'#6fc46f':r>.25?'#f0b43c':'#e5604d'}});$('tt').textContent=Math.ceil(time)+'s';$('tbar').style.width=time/60*100+'%'}
+function popup(t,el){const r=(el||$('cust')).getBoundingClientRect();const f=document.createElement('div');f.className='float';f.textContent=t;f.style.left=(r.left+r.width/2-20)+'px';f.style.top=(r.top+20)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
+function serve(i){if(!run)return;const s=slots[i];if(!s||s.leave)return;if(!cup.length)return;
+ const ok=cup.length===s.d.e.length&&cup.every((k,j)=>k===s.d.e[j]);
+ if(ok){const tip=Math.round(s.pat/s.max*4);coins+=s.d.p+tip;happy++;popup('+'+(s.d.p+tip)+' 🪙',$('cust').children[i]);s.hap=true;cup=[];paint();setTimeout(()=>{slots[i]=null;paint()},450)}
+ else{popup('Not quite! 😕',$('cust').children[i]);cup=[];paint()}}
+function spawn(){const free=slots.map((s,i)=>s?-1:i).filter(i=>i>=0);if(!free.length)return;const i=free[Math.floor(Math.random()*free.length)];setTimeout(paint,0);
+ const pool=time>40?DR.slice(0,3):time>20?DR.slice(0,5):DR;const d=pool[Math.floor(Math.random()*pool.length)];const max=d.e.length*5+9;slots[i]={d,f:FACES[Math.floor(Math.random()*FACES.length)],pat:max,max}}
+let last=performance.now();
+function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;if(run){time-=dt;spawnT-=dt;if(spawnT<=0){spawn();spawnT=3.2+Math.random()*2.5-(60-time)*.03}
+  slots.forEach((s,i)=>{if(s&&!s.leave&&!s.hap){s.pat-=dt;if(s.pat<=0){s.leave=true;popup('Left 😞',$('cust').children[i]);paint();setTimeout(()=>{slots[i]=null;paint()},500)}}});tick();
+  if(time<=0){run=false;$('mh').textContent='Closing time!';$('mp').textContent='You served '+happy+' happy customers and earned '+coins+' coins. The full game has 80 drinks, cafe decorating and a story with your regulars. Get it below.';$('go').textContent='Open again';$('msg').classList.remove('off')}}
+ requestAnimationFrame(loop)}
+$('go').onclick=reset;requestAnimationFrame(loop);paint();ings();
+</script></body></html>

@@ -1,15 +1,67 @@
-<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<body style="margin:0;overflow:hidden;background:#2a6fa8;color:#fff;font-family:system-ui,sans-serif;text-align:center;user-select:none;touch-action:manipulation">
-<div style="padding:12px;font-weight:700">Block Bloom – 30 second demo</div>
-<div>Score <b id=s>0</b> · Time <b id=t>30</b></div>
-<canvas id=c width=480 height=280 style="background:#0004;border-radius:14px;margin-top:10px;max-width:94%;max-height:52vh"></canvas>
-<div id=m style="margin-top:10px">Tap the 🧩!</div>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Block Bloom demo</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:radial-gradient(circle at 50% 0,#3b82d6,#1b3f8f 60%,#12285f);font-family:system-ui,Segoe UI,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px}
+#hud{display:flex;gap:10px;width:min(96vw,440px);justify-content:space-between}
+.pill{background:#ffffff22;border:2px solid #ffffff33;border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px}.pill b{font-size:19px}
+canvas{touch-action:none;border-radius:18px}
+#over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0a1a44dd;text-align:center;padding:20px}
+#over.on{display:flex}#over .box{background:#1b3f8f;border:3px solid #8fd0ff;border-radius:22px;padding:24px 28px;max-width:390px}
+#over h2{font-size:28px;color:#ffe27a}#over p{margin:8px 0}
+#over button{margin-top:8px;font:800 16px system-ui;padding:11px 26px;border:0;border-radius:999px;background:linear-gradient(#ffe27a,#f0a82a);color:#4a2a05;cursor:pointer;box-shadow:0 4px 0 #a86f10}
+</style></head><body>
+<div id="app"><div id="hud"><div class="pill">Score <b id="sc">0</b></div><div class="pill">Best <b id="bs">0</b></div><div class="pill">Combo <b id="cb">x1</b></div></div><canvas id="c"></canvas></div>
+<div id="over"><div class="box"><h2>No more room!</h2><p id="ot"></p><p>The full game has 200 puzzle levels, blooming power-ups and a relaxing endless mode. Get it below.</p><button id="again">Play again</button></div></div>
 <script>
-const c=document.getElementById('c'),x=c.getContext('2d');let sc=0,t=30,px=100,py=100,run=true;
-function mv(){px=34+Math.random()*(c.width-68);py=44+Math.random()*(c.height-88)}
-function dr(){x.clearRect(0,0,c.width,c.height);x.font='42px serif';x.textAlign='center';x.fillText('🧩',px,py+14)}
-c.addEventListener('pointerdown',e=>{if(!run)return;const r=c.getBoundingClientRect(),k=c.width/r.width,mx=(e.clientX-r.left)*k,my=(e.clientY-r.top)*k;
- if(Math.hypot(mx-px,my-py)<34){sc++;document.getElementById('s').textContent=sc;mv();dr()}});
-setInterval(()=>{if(!run)return;t--;document.getElementById('t').textContent=t;if(t<=0){run=false;document.getElementById('m').textContent='Demo over! Final score '+sc+'. Like it? Get the full game below.'}},1000);
-setInterval(()=>{if(run){mv();dr()}},1100);mv();dr();
-</script></body>
+const N=8;
+const COL=['#ff5d73','#ffb13b','#ffe14a','#4cd964','#35c3f0','#7c6cff','#ff6fd1'];
+const SHAPES=[[[0,0]],[[0,0],[1,0]],[[0,0],[0,1]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3]],
+ [[0,0],[0,1],[1,1]],[[1,0],[0,1],[1,1]],[[0,0],[1,0],[0,1]],[[0,0],[1,0],[1,1]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],[[0,0],[1,0],[2,0],[0,1],[0,2]],[[0,0],[1,0],[2,0],[2,1],[2,2]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[1,0],[1,1],[2,1]]];
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H,cs,bx,by,tray,grid,score,best=0,combo,hand,drag,parts,pops,over,shake=0,tNow=0,clearing;
+function fit(){const dpr=Math.min(2,devicePixelRatio||1);const avail=Math.min(innerWidth*.96,440),h=innerHeight-52;cs=Math.floor(Math.min(avail/N,(h)/(N+3.6)));W=cs*N;H=cs*(N+3.4);c.style.width=W+'px';c.style.height=H+'px';c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);bx=0;by=0}
+addEventListener('resize',fit);
+function rnd(){const s=SHAPES[Math.floor(Math.random()*SHAPES.length)];return{s,c:Math.floor(Math.random()*COL.length),used:false}}
+function reset(){grid=Array.from({length:N*N},()=>-1);score=0;combo=1;hand=[rnd(),rnd(),rnd()];drag=null;parts=[];pops=[];over=false;clearing=[];document.getElementById('over').classList.remove('on');ui()}
+function ui(){document.getElementById('sc').textContent=score;document.getElementById('bs').textContent=best;document.getElementById('cb').textContent='x'+combo}
+const bb=s=>({w:Math.max(...s.map(p=>p[0]))+1,h:Math.max(...s.map(p=>p[1]))+1});
+function fits(s,gx,gy){return s.every(([a,b])=>{const X=gx+a,Y=gy+b;return X>=0&&Y>=0&&X<N&&Y<N&&grid[Y*N+X]<0})}
+function canAny(){return hand.some(p=>!p.used&&(()=>{for(let y=0;y<N;y++)for(let X=0;X<N;X++)if(fits(p.s,X,y))return true;return false})())}
+function trayPos(i){const slotW=W/3,b=bb(hand[i].s),sz=Math.min(cs*.62,slotW/(b.w+.6));return{x:slotW*i+slotW/2-b.w*sz/2,y:N*cs+cs*1.7-b.h*sz/2,sz}}
+function place(p,gx,gy){p.s.forEach(([a,b])=>{grid[(gy+b)*N+gx+a]=p.c;pops.push({x:gx+a,y:gy+b,t:0})});p.used=true;score+=p.s.length;
+ const rows=[],cols=[];for(let i=0;i<N;i++){if(grid.slice(i*N,i*N+N).every(v=>v>=0))rows.push(i);if(Array.from({length:N},(_,k)=>grid[k*N+i]).every(v=>v>=0))cols.push(i)}
+ const cells=new Set();rows.forEach(r=>{for(let k=0;k<N;k++)cells.add(r*N+k)});cols.forEach(cl=>{for(let k=0;k<N;k++)cells.add(k*N+cl)});
+ const lines=rows.length+cols.length;
+ if(lines){combo=Math.min(6,combo+1);score+=Math.round(lines*N*10*(1+lines*.3)*combo/2);cells.forEach(i=>{burst(i%N,(i/N)|0,COL[grid[i]]);grid[i]=-1});shake=.25+lines*.1}else combo=1;
+ if(hand.every(h=>h.used))hand=[rnd(),rnd(),rnd()];
+ best=Math.max(best,score);ui();
+ if(!canAny()){over=true;setTimeout(()=>{document.getElementById('ot').textContent='Final score '+score+(score>=best?' (new best!)':'')+'.';document.getElementById('over').classList.add('on')},650)}}
+function burst(gx,gy,col){for(let k=0;k<9;k++){const a=Math.random()*6.28,s=60+Math.random()*150;parts.push({x:(gx+.5)*cs,y:(gy+.5)*cs,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,l:.7,c:col,r:2+Math.random()*4})}}
+function block(px,py,sz,col,a=1,glow=false){x.globalAlpha=a;const r=sz*.2;x.fillStyle=COL[col];x.beginPath();x.roundRect(px+1,py+1,sz-2,sz-2,r);x.fill();
+ const g=x.createLinearGradient(0,py,0,py+sz);g.addColorStop(0,'#ffffff77');g.addColorStop(.5,'#ffffff00');g.addColorStop(1,'#00000033');x.fillStyle=g;x.beginPath();x.roundRect(px+1,py+1,sz-2,sz-2,r);x.fill();
+ x.fillStyle='#ffffff55';x.beginPath();x.roundRect(px+sz*.16,py+sz*.12,sz*.4,sz*.14,sz*.07);x.fill();x.globalAlpha=1}
+function draw(dt){tNow+=dt;x.clearRect(0,0,W,H);x.save();if(shake>0){x.translate((Math.random()-.5)*8*shake*3,(Math.random()-.5)*8*shake*3);shake=Math.max(0,shake-dt)}
+ x.fillStyle='#10286a';x.beginPath();x.roundRect(0,0,W,N*cs,16);x.fill();
+ for(let y=0;y<N;y++)for(let X=0;X<N;X++){x.fillStyle=(X+y)%2?'#183a86':'#1c4294';x.beginPath();x.roundRect(X*cs+2,y*cs+2,cs-4,cs-4,cs*.14);x.fill()}
+ // ghost + preview of line clears
+ let gh=null;if(drag){const p=hand[drag.i],b=bb(p.s);const gx=Math.round((drag.x-b.w*cs/2)/cs+.0),gy=Math.round((drag.y-b.h*cs/2-cs*1.3)/cs);if(fits(p.s,gx,gy))gh={gx,gy,p}}
+ if(gh){const tmp=grid.slice();gh.p.s.forEach(([a,b])=>tmp[(gh.gy+b)*N+gh.gx+a]=gh.p.c);x.fillStyle='#ffffff33';
+  for(let i=0;i<N;i++){if(tmp.slice(i*N,i*N+N).every(v=>v>=0)){x.fillStyle='#ffffff40';x.fillRect(4,i*cs+4,W-8,cs-8)}if(Array.from({length:N},(_,k)=>tmp[k*N+i]).every(v=>v>=0)){x.fillStyle='#ffffff40';x.fillRect(i*cs+4,4,cs-8,N*cs-8)}}
+  gh.p.s.forEach(([a,b])=>block((gh.gx+a)*cs,(gh.gy+b)*cs,cs,gh.p.c,.4))}
+ for(let i=0;i<N*N;i++)if(grid[i]>=0){const p=pops.find(q=>q.x===i%N&&q.y===((i/N)|0));let sz=cs;if(p){p.t+=dt*5;sz=cs*(1+.18*Math.sin(Math.min(1,p.t)*Math.PI))}block((i%N)*cs-(sz-cs)/2,((i/N)|0)*cs-(sz-cs)/2,sz,grid[i])}
+ pops=pops.filter(p=>p.t<1);
+ // tray
+ x.fillStyle='#0b1c4d99';x.beginPath();x.roundRect(0,N*cs+cs*.3,W,cs*3.1,16);x.fill();
+ hand.forEach((p,i)=>{if(p.used||(drag&&drag.i===i&&false))return;const t=trayPos(i);if(drag&&drag.i===i){x.globalAlpha=.25}p.s.forEach(([a,b])=>block(t.x+a*t.sz,t.y+b*t.sz,t.sz,p.c,drag&&drag.i===i?.25:1));x.globalAlpha=1});
+ if(drag){const p=hand[drag.i],b=bb(p.s);p.s.forEach(([a,bb2])=>block(drag.x-b.w*cs/2+a*cs,drag.y-b.h*cs/2-cs*1.3+bb2*cs,cs,p.c,.95))}
+ parts=parts.filter(q=>(q.l-=dt)>0);for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=420*dt;x.globalAlpha=Math.max(0,q.l/.7);x.fillStyle=q.c;x.beginPath();x.arc(q.x,q.y,q.r,0,6.3);x.fill()}x.globalAlpha=1;x.restore()}
+function pt(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*(W/r.width),y:(e.clientY-r.top)*(H/r.height)}}
+c.addEventListener('pointerdown',e=>{if(over)return;const q=pt(e);hand.forEach((p,i)=>{if(p.used)return;const t=trayPos(i),b=bb(p.s);if(q.x>t.x-cs*.4&&q.x<t.x+b.w*t.sz+cs*.4&&q.y>N*cs&&q.y<H){drag={i,x:q.x,y:q.y}}});if(drag)c.setPointerCapture(e.pointerId)});
+c.addEventListener('pointermove',e=>{if(drag){const q=pt(e);drag.x=q.x;drag.y=q.y}});
+c.addEventListener('pointerup',e=>{if(!drag)return;const p=hand[drag.i],b=bb(p.s);const gx=Math.round((drag.x-b.w*cs/2)/cs),gy=Math.round((drag.y-b.h*cs/2-cs*1.3)/cs);if(fits(p.s,gx,gy))place(p,gx,gy);drag=null});
+document.getElementById('again').onclick=reset;
+let last=performance.now();function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;draw(dt);requestAnimationFrame(loop)}
+fit();reset();requestAnimationFrame(loop);
+</script></body></html>

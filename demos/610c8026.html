@@ -1,15 +1,93 @@
-<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<body style="margin:0;overflow:hidden;background:#a85a2a;color:#fff;font-family:system-ui,sans-serif;text-align:center;user-select:none;touch-action:manipulation">
-<div style="padding:12px;font-weight:700">Castle Cards – 30 second demo</div>
-<div>Score <b id=s>0</b> · Time <b id=t>30</b></div>
-<canvas id=c width=480 height=280 style="background:#0004;border-radius:14px;margin-top:10px;max-width:94%;max-height:52vh"></canvas>
-<div id=m style="margin-top:10px">Tap the 🏰!</div>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Castle Cards demo</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;font-family:Georgia,'Palatino Linotype',serif;color:#fff3dc;user-select:none;-webkit-user-select:none;touch-action:manipulation;background:linear-gradient(#2b1d3c,#6b3b4a 55%,#c9743a 100%)}
+#app{height:100%;display:flex;flex-direction:column;padding:8px 10px;gap:6px;max-width:900px;margin:0 auto}
+.side{display:flex;align-items:center;gap:10px;background:#1a0f2a99;border:2px solid #f2c26b66;border-radius:14px;padding:6px 12px}
+.castle{font-size:clamp(26px,6vh,44px);line-height:1;filter:drop-shadow(0 3px 0 #0006)}
+.info{flex:1;min-width:0}
+.name{font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;display:flex;justify-content:space-between}
+.bar{height:16px;background:#0006;border-radius:9px;overflow:hidden;margin-top:3px;position:relative;border:1px solid #0008}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ff7a6b,#c92e3b);transition:width .5s;border-radius:9px}
+.bar em{position:absolute;inset:0;text-align:center;font:700 11px/16px system-ui;font-style:normal;text-shadow:0 1px 2px #000}
+.shield{margin-left:6px;background:#3b82f6;border-radius:8px;padding:1px 7px;font:700 12px system-ui;display:none}
+.shield.on{display:inline-block}
+#mid{flex:1;min-height:60px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative}
+#log{font-size:clamp(14px,2.4vh,18px);font-style:italic;max-width:520px;text-shadow:0 2px 4px #0008;transition:opacity .3s}
+#hand{display:flex;justify-content:center;gap:clamp(4px,1.2vw,10px);padding:4px 0}
+.card{width:clamp(70px,17vw,112px);aspect-ratio:5/7;border-radius:12px;background:linear-gradient(#fff3d6,#e8c98a);color:#3a2410;border:3px solid #7a4a1a;box-shadow:0 6px 0 #4a2a0e,0 10px 18px #0006;position:relative;cursor:pointer;transition:transform .18s,box-shadow .18s,opacity .3s,filter .2s;display:flex;flex-direction:column;align-items:center;padding:4px 3px;text-align:center}
+.card:hover{transform:translateY(-10px) rotate(-1deg)}
+.card.no{filter:grayscale(.8) brightness(.8);cursor:not-allowed}.card.no:hover{transform:none}
+.card .cost{position:absolute;left:-8px;top:-9px;width:26px;height:26px;border-radius:50%;background:radial-gradient(#6fb3ff,#2956c9);color:#fff;font:800 14px/26px system-ui;border:2px solid #fff}
+.card .art{font-size:clamp(26px,5.6vh,44px);margin-top:6px;filter:drop-shadow(0 2px 0 #0003)}
+.card h4{font-size:clamp(10px,1.8vh,13px);margin-top:2px}
+.card p{font:600 clamp(9px,1.5vh,11px)/1.15 system-ui;margin-top:3px;opacity:.85}
+.card.atk{background:linear-gradient(#ffe0d2,#f0a98a)}.card.def{background:linear-gradient(#dcecff,#9ec5f0)}.card.heal{background:linear-gradient(#e0f7d8,#a6dc95)}
+.card.played{transform:translateY(-120px) scale(1.1);opacity:0}
+#bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#mana{display:flex;gap:5px;align-items:center;font:700 14px system-ui}
+.pip{width:20px;height:20px;border-radius:50%;background:#0006;border:2px solid #6fb3ff55}
+.pip.on{background:radial-gradient(#9fd0ff,#2956c9);border-color:#fff;box-shadow:0 0 10px #6fb3ff}
+#end{font:800 15px Georgia;padding:10px 20px;border:0;border-radius:999px;background:linear-gradient(#ffd66b,#e0a02a);color:#4a2a05;cursor:pointer;box-shadow:0 4px 0 #9a6a14}
+#end:disabled{opacity:.5;cursor:default}
+.float{position:fixed;font:800 28px system-ui;pointer-events:none;text-shadow:0 2px 0 #000,0 0 10px #000a;animation:fl 1s forwards}
+@keyframes fl{from{transform:translateY(0);opacity:1}to{transform:translateY(-60px);opacity:0}}
+.hit{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#150a24d9;text-align:center;padding:20px}
+#over.on{display:flex}#over .box{background:#2b1d3c;border:3px solid #f2c26b;border-radius:20px;padding:24px 28px;max-width:400px}
+#over h2{font-size:30px;color:#ffd66b}#over p{margin:8px 0}
+#over button{margin-top:8px;font:800 16px Georgia;padding:11px 26px;border:0;border-radius:999px;background:linear-gradient(#ffd66b,#e0a02a);color:#4a2a05;cursor:pointer;box-shadow:0 4px 0 #9a6a14}
+</style></head><body>
+<div id="app">
+ <div class="side" id="foe"><div class="castle">🏰</div><div class="info"><div class="name"><span>Baron Grimm's Keep</span><span>Turn <span id="turn">1</span></span></div><div class="bar"><i id="fhp"></i><em id="fhpt"></em></div></div><span class="shield" id="fsh"></span></div>
+ <div id="mid"><div id="log">Your move, my liege. Play cards to break the enemy keep!</div></div>
+ <div class="side" id="me"><div class="castle">🏯</div><div class="info"><div class="name"><span>Your Castle</span><span></span></div><div class="bar"><i id="mhp"></i><em id="mhpt"></em></div></div><span class="shield" id="msh"></span></div>
+ <div id="hand"></div>
+ <div id="bottom"><div id="mana"></div><button id="end">End turn ▶</button></div>
+</div>
+<div id="over"><div class="box"><h2 id="oh"></h2><p id="ot"></p><p>The full game has 120 cards, 6 factions and online duels. Get it below.</p><button id="again">Play again</button></div></div>
 <script>
-const c=document.getElementById('c'),x=c.getContext('2d');let sc=0,t=30,px=100,py=100,run=true;
-function mv(){px=34+Math.random()*(c.width-68);py=44+Math.random()*(c.height-88)}
-function dr(){x.clearRect(0,0,c.width,c.height);x.font='42px serif';x.textAlign='center';x.fillText('🏰',px,py+14)}
-c.addEventListener('pointerdown',e=>{if(!run)return;const r=c.getBoundingClientRect(),k=c.width/r.width,mx=(e.clientX-r.left)*k,my=(e.clientY-r.top)*k;
- if(Math.hypot(mx-px,my-py)<34){sc++;document.getElementById('s').textContent=sc;mv();dr()}});
-setInterval(()=>{if(!run)return;t--;document.getElementById('t').textContent=t;if(t<=0){run=false;document.getElementById('m').textContent='Demo over! Final score '+sc+'. Like it? Get the full game below.'}},1000);
-setInterval(()=>{if(run){mv();dr()}},1100);mv();dr();
-</script></body>
+const CARDS=[
+ {n:'Knight',c:1,e:'🛡️⚔️',t:'atk',d:'Deal 3',f:s=>hit(s,3)},
+ {n:'Archer',c:1,e:'🏹',t:'atk',d:'Deal 2, draw 1',f:s=>{hit(s,2);draw(s,1)}},
+ {n:'Fireball',c:2,e:'🔥',t:'atk',d:'Deal 5',f:s=>hit(s,5)},
+ {n:'Catapult',c:3,e:'🪨',t:'atk',d:'Deal 8',f:s=>hit(s,8)},
+ {n:'Dragon',c:5,e:'🐉',t:'atk',d:'Deal 12',f:s=>hit(s,12)},
+ {n:'Wall',c:1,e:'🧱',t:'def',d:'Block 4',f:s=>block(s,4)},
+ {n:'Fortress',c:3,e:'🏯',t:'def',d:'Block 9',f:s=>block(s,9)},
+ {n:'Healer',c:2,e:'💖',t:'heal',d:'Heal 6',f:s=>heal(s,6)},
+ {n:'Bard',c:1,e:'🎻',t:'heal',d:'Draw 2',f:s=>draw(s,2)}
+];
+const FOES=['Squire','Warlord','Mage'];
+let P,E,hand,deck,turn,mana,maxMana,busy;
+const $=id=>document.getElementById(id);
+const say=t=>{$('log').textContent=t};
+function mk(){return {hp:30,block:0}}
+function side(s){return s==='me'?P:E}
+function other(s){return s==='me'?'foe':'me'}
+function hit(s,n){const t=side(other(s));const ab=Math.min(t.block,n);t.block-=ab;const d=n-ab;t.hp=Math.max(0,t.hp-d);fx(other(s)==='me'?'me':'foe','-'+d,'#ff6b6b');shake(other(s)==='me'?'me':'foe');ui()}
+function block(s,n){side(s).block+=n;fx(s==='me'?'me':'foe','+'+n+' 🛡','#7db7ff');ui()}
+function heal(s,n){const t=side(s);t.hp=Math.min(30,t.hp+n);fx(s==='me'?'me':'foe','+'+n,'#8be28b');ui()}
+function draw(s,n){if(s!=='me')return;for(let i=0;i<n&&hand.length<7;i++)hand.push(pull());renderHand()}
+function pull(){if(!deck.length){deck=CARDS.flatMap(c=>[c,c]).sort(()=>Math.random()-.5)}return deck.pop()}
+function fx(w,t,col){const r=$(w==='me'?'me':'foe').getBoundingClientRect();const e=document.createElement('div');e.className='float';e.textContent=t;e.style.color=col;e.style.left=(r.left+r.width/2-30)+'px';e.style.top=(r.top+r.height/2-14)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1000)}
+function shake(w){const e=$(w==='me'?'me':'foe');e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}
+function ui(){for(const [k,o] of [['f',E],['m',P]]){$(k+'hp').style.width=o.hp/30*100+'%';$(k+'hpt').textContent=o.hp+' / 30';const s=$(k+'sh');s.textContent='🛡 '+o.block;s.classList.toggle('on',o.block>0)}
+ $('mana').innerHTML='<span style="margin-right:4px">Mana</span>'+Array.from({length:maxMana},(_,i)=>'<span class="pip'+(i<mana?' on':'')+'"></span>').join('');$('turn').textContent=turn;renderHand()}
+function renderHand(){const h=$('hand');h.replaceChildren();hand.forEach((c,i)=>{const d=document.createElement('div');d.className='card '+c.t+(c.c>mana||busy?' no':'');
+ d.innerHTML='<div class="cost">'+c.c+'</div><div class="art">'+c.e+'</div><h4>'+c.n+'</h4><p>'+c.d+'</p>';d.onclick=()=>play(i);h.appendChild(d)})}
+function play(i){if(busy)return;const c=hand[i];if(!c||c.c>mana)return;mana-=c.c;hand.splice(i,1);say('You play '+c.n+'.');c.f('me');ui();check()}
+function check(){if(E.hp<=0)return end(true);if(P.hp<=0)return end(false)}
+function end(win){busy=true;setTimeout(()=>{$('oh').textContent=win?'Victory!':'Defeat';$('ot').textContent=win?'The keep falls on turn '+turn+'. Your banner flies high!':'Your castle crumbled. Try a different strategy: block early, strike late.';$('over').classList.add('on')},700)}
+$('end').onclick=()=>{if(busy)return;busy=true;$('end').disabled=true;renderHand();setTimeout(foeTurn,500)};
+function foeTurn(){let m=Math.min(5,turn+1);E.block=0;const hand2=Array.from({length:4},()=>pull());hand2.sort((a,b)=>b.c-a.c);const plays=[];
+ for(const c of hand2){if(c.c<=m&&!(c.t==='heal'&&E.hp>24)&&!(c.n==='Bard')){m-=c.c;plays.push(c)}}
+ if(!plays.length)plays.push(CARDS[5]);
+ let i=0;(function step(){if(i>=plays.length){return setTimeout(()=>{turn++;mana=maxMana=Math.min(5,turn+1);P.block=0;for(let k=hand.length;k<5;k++)hand.push(pull());busy=false;$('end').disabled=false;say('Your move, my liege.');ui()},600)}
+  const c=plays[i++];say('Baron Grimm plays '+c.n+'!');c.f('foe');check();if(P.hp<=0)return;setTimeout(step,850)})()}
+function start(){P=mk();E=mk();turn=1;mana=maxMana=2;busy=false;deck=[];hand=[];for(let i=0;i<5;i++)hand.push(pull());$('over').classList.remove('on');$('end').disabled=false;say('Your move, my liege. Play cards to break the enemy keep!');ui()}
+$('again').onclick=start;start();
+</script></body></html>

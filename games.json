@@ -84,8 +84,8 @@
         "offline"
       ],
       "sessionLen": "short",
-      "color": "#1f6f4a",
-      "cover": "covers/cfb788ac.svg",
+      "color": "#b9cfe0",
+      "cover": "covers/cfb788ac.jpg",
       "stores": {
         "ios": "https://apps.apple.com/",
         "android": "https://play.google.com/store/apps"
@@ -112,8 +112,8 @@
         "retro"
       ],
       "sessionLen": "short",
-      "color": "#5a2aa8",
-      "cover": "covers/44b75adc.svg",
+      "color": "#2a0a52",
+      "cover": "covers/44b75adc.jpg",
       "stores": {
         "ios": "https://apps.apple.com/",
         "android": "https://play.google.com/store/apps"
@@ -139,8 +139,8 @@
         "competitive"
       ],
       "sessionLen": "long",
-      "color": "#a85a2a",
-      "cover": "covers/610c8026.svg",
+      "color": "#4a3556",
+      "cover": "covers/610c8026.jpg",
       "stores": {
         "steam": "https://store.steampowered.com/"
       },
@@ -166,8 +166,8 @@
         "cooking"
       ],
       "sessionLen": "medium",
-      "color": "#8a5a3a",
-      "cover": "covers/d6a7d49a.svg",
+      "color": "#3b2f4d",
+      "cover": "covers/d6a7d49a.jpg",
       "stores": {
         "ios": "https://apps.apple.com/",
         "android": "https://play.google.com/store/apps"
@@ -193,8 +193,8 @@
         "minimalist"
       ],
       "sessionLen": "short",
-      "color": "#2a6fa8",
-      "cover": "covers/3a75f873.svg",
+      "color": "#3aa0e0",
+      "cover": "covers/3a75f873.jpg",
       "stores": {
         "android": "https://play.google.com/store/apps"
       },
@@ -220,8 +220,8 @@
         "crafting"
       ],
       "sessionLen": "long",
-      "color": "#2a8aa8",
-      "cover": "covers/2a471aaa.svg",
+      "color": "#0a0f2a",
+      "cover": "covers/2a471aaa.jpg",
       "stores": {
         "steam": "https://store.steampowered.com/",
         "ios": "https://apps.apple.com/"
@@ -248,8 +248,8 @@
         "competitive"
       ],
       "sessionLen": "short",
-      "color": "#a8742a",
-      "cover": "covers/34455471.svg",
+      "color": "#d9a066",
+      "cover": "covers/34455471.jpg",
       "stores": {
         "ios": "https://apps.apple.com/",
         "android": "https://play.google.com/store/apps"
@@ -276,8 +276,8 @@
         "story-rich"
       ],
       "sessionLen": "medium",
-      "color": "#6a2aa8",
-      "cover": "covers/276627e6.svg",
+      "color": "#2a1558",
+      "cover": "covers/276627e6.jpg",
       "stores": {
         "ios": "https://apps.apple.com/",
         "android": "https://play.google.com/store/apps"
